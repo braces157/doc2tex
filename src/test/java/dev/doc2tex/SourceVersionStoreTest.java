@@ -212,7 +212,7 @@ class SourceVersionStoreTest {
             assertEquals(HttpStatus.CONFLICT, assertThrows(ApiException.class, () -> service.versions(job.id())).status);
             assertEquals(HttpStatus.CONFLICT, assertThrows(ApiException.class, () -> service.saveSource(job.id(), "Unsafe overwrite", 0)).status);
             assertEquals(HttpStatus.CONFLICT, assertThrows(ApiException.class, () -> service.restore(job.id(), 0, 0)).status);
-            ConversionController controller = new ConversionController(service, restarted, new Tools(properties()));
+            ConversionController controller = new ConversionController(service, restarted, new Tools(properties()), HostingProperties.localDefaults());
             assertEquals(HttpStatus.CONFLICT, assertThrows(ApiException.class, () -> controller.download(job.id())).status);
             var response = controller.original(job.id());
             assertEquals(HttpStatus.OK, response.getStatusCode());

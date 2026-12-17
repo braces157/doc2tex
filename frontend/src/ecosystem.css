@@ -1,6 +1,7 @@
 .ui-studio-nav { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:3px; }
 .ui-studio-nav button { min-width:0; height:30px; font-size:10.5px; letter-spacing:-0.015em; padding:0 4px; gap:3px; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis; }
 .ui-studio-nav button svg { flex-shrink:0; }
+.ui-studio-nav button[data-studio=inbox], .ui-mobile-studio-nav button[data-studio=inbox] { grid-column:1 / -1; justify-content:center; gap:6px; font-size:12.5px; }
 
 @media (max-width:640px) {
   .ui-mobile-studio-nav { grid-template-columns:1fr 1fr; gap:5px; }

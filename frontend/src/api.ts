@@ -27,6 +27,7 @@ export const validLayout = (layout: LayoutOptions) => ['a4', 'letter'].includes(
   && layout.title.length <= 200 && layout.author.length <= 200 && layout.date.length <= 80 && safeLayoutText(layout.title + layout.author + layout.date)
 
 export interface SystemStatus {
+  inboxEnabled?: boolean
   pandoc: boolean
   tectonic: boolean
   maxUploadBytes: number

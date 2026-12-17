@@ -2,7 +2,7 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import type { LatexEditorHandle } from '@/LatexEditor'
 import { ArrowDown, ArrowRight, ArrowUpRight, ArrowsInSimple, ArrowsLeftRight, ArrowsOutSimple, BracketsCurly, Check, CheckCircle, Clock,
-  Copy, DotsThree, FileDoc, FilePdf, FileText, FolderSimple, GitDiff, Info, ListChecks, Plus,
+  Copy, DotsThree, FileDoc, FilePdf, FileText, FolderSimple, GitDiff, Info, ListChecks, Plus, Tray,
   UploadSimple, WarningCircle, X } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { ConversionReview as Review, Job, LayoutOptions, SystemStatus } from '@/api'
@@ -33,11 +33,21 @@ const SetupDiagnostics = lazy(() => import('@/SetupDiagnostics').then(module => 
 const PdfStudio = lazy(() => import('@/PdfStudio'))
 const FormatHub = lazy(() => import('@/FormatHub'))
 const CompareStudio = lazy(() => import('@/CompareStudio'))
+const DocumentInbox = lazy(() => import('@/DocumentInbox'))
+
+const studios = [
+  { id: 'inbox', label: 'Document inbox', icon: Tray },
+  { id: 'convert', label: 'DOCX → LaTeX', icon: FileDoc },
+  { id: 'pdf', label: 'PDF Studio', icon: FilePdf },
+  { id: 'hub', label: 'Format Hub', icon: ArrowsLeftRight },
+  { id: 'compare', label: 'Compare & Clean', icon: GitDiff },
+] as const
+export type StudioMode = typeof studios[number]['id']
 
 export interface WorkspaceModel {
   system: SystemStatus | null; setSystem: (status: SystemStatus) => void; history: Job[]; job: Job | null; file: File | null; template: string
   source: string; sourceLoading: boolean; error: string; saving: boolean; dragging: boolean
-  copied: boolean; mode: 'convert' | 'pdf' | 'hub' | 'compare'; setMode: (mode: 'convert' | 'pdf' | 'hub' | 'compare') => void
+  copied: boolean; mode: StudioMode; setMode: (mode: StudioMode) => void
   view: 'source' | 'pdf' | 'review'; dirty: boolean; converting: boolean; compiling: boolean
   switchingDisabled: boolean; completed: boolean; readyForActions: boolean; review: Review | null
   autoPrepare: boolean; setAutoPrepare: (value: boolean) => void
@@ -82,16 +92,17 @@ export function WorkspaceView({ model: m }: { model: WorkspaceModel }) {
   const activeFilename = m.file?.name ?? (m.job ? jobTitle(m.job) : undefined)
   const compactSource = Boolean(m.job && !m.file)
   const templateLabel = m.template === 'report' ? 'Report' : 'Article'
+  const studioButtons = studios.map(({ id, label, icon: Icon }) =>
+    id === 'inbox' && !m.system?.inboxEnabled ? null :
+      <button key={id} type="button" data-studio={id} aria-current={m.mode === id ? 'page' : undefined}
+        onClick={() => m.setMode(id)}><Icon size={15} />{label}</button>)
+  const breadcrumb = m.mode === 'convert' ? (m.job ? jobTitle(m.job) : 'New conversion')
+    : studios.find(studio => studio.id === m.mode)?.label
   return <div className="ui-workspace">
-    <a className="skip-link" href="#workspace-main">Skip to conversion workspace</a>
+    <a className="skip-link" href="#workspace-main">Skip to workspace</a>
     <aside className="ui-sidebar">
       <button onClick={m.reset} className="ui-brand" aria-label="doc2TeX home"><svg className="ui-brand-mark" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true"><rect width="48" height="48" rx="9" fill="#1f4d3a"/><path d="M22 11.5h-8a2.5 2.5 0 0 0-2.5 2.5v20a2.5 2.5 0 0 0 2.5 2.5h8" fill="none" stroke="#f5f3ee" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><path d="M16.5 19h6.5M16.5 29h6.5" stroke="#d5e6de" strokeWidth="2.4" strokeLinecap="round"/><path d="M16.5 24h5" stroke="#e08e45" strokeWidth="2.4" strokeLinecap="round"/><path d="M27.5 11.5c2.8 0 4 1.5 4 4.2v4.3c0 2.3 1.3 3.5 3.8 4-2.5.5-3.8 1.7-3.8 4v4.3c0 2.7-1.2 4.2-4 4.2" fill="none" stroke="#f5f3ee" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg><span className="ui-brand-name"><strong>doc<span>2</span>TeX</strong><small>Document &amp; PDF Studio</small></span></button>
-      <nav className="ui-studio-nav" aria-label="Studio tools">
-        <button type="button" aria-current={m.mode === 'convert' ? 'page' : undefined} onClick={() => m.setMode('convert')}><FileDoc size={14} />DOCX → LaTeX</button>
-        <button type="button" aria-current={m.mode === 'pdf' ? 'page' : undefined} onClick={() => m.setMode('pdf')}><FilePdf size={14} />PDF Studio</button>
-        <button type="button" aria-current={m.mode === 'hub' ? 'page' : undefined} onClick={() => m.setMode('hub')}><ArrowsLeftRight size={14} />Format Hub</button>
-        <button type="button" aria-current={m.mode === 'compare' ? 'page' : undefined} onClick={() => m.setMode('compare')}><GitDiff size={14} />Compare &amp; Clean</button>
-      </nav>
+      <nav className="ui-studio-nav" aria-label="Studio tools">{studioButtons}</nav>
       <Button className="ui-new-button" onClick={m.reset} disabled={m.switchingDisabled}><Plus size={15} weight="bold" />New conversion</Button>
       <div className="ui-recent-label"><span>Recent</span><span>{m.history.length}</span></div>
       <nav className="ui-recent-list" aria-label="Recent conversions">
@@ -100,14 +111,10 @@ export function WorkspaceView({ model: m }: { model: WorkspaceModel }) {
       <div className="ui-sidebar-bottom"><p className="ui-local-caption">Local · files stay on this machine</p><Button variant="ghost" className="ui-guide-button" onClick={() => setGuideOpen(true)}><Info size={16} />Conversion guide<ArrowUpRight size={14} /></Button><span className="ui-version">doc2TeX <span>v0.2</span></span></div>
     </aside>
     <main className="ui-main" id="workspace-main">
-      <header className="ui-topbar"><div><span>Workspace</span><span className="ui-breadcrumb-divider">/</span><strong>{m.mode === 'pdf' ? 'PDF Studio' : m.mode === 'hub' ? 'Format Hub' : m.mode === 'compare' ? 'Compare & Clean' : m.job ? jobTitle(m.job) : 'New conversion'}</strong></div><div><Button className="ui-library-trigger" variant="ghost" onClick={() => setLibraryOpen(true)}><FolderSimple size={16} />All documents</Button><Button className="ui-mobile-history" variant="ghost" size="icon-sm" aria-label="Recent documents" onClick={() => setHistoryOpen(true)}><Clock size={17} /></Button><Tooltip><TooltipTrigger asChild><Button variant="outline" aria-label="Setup diagnostics" onClick={() => setSetupOpen(true)} className="ui-system-status"><span className={m.system?.pandoc ? 'available' : m.system ? 'missing' : ''} />{m.system?.pandoc ? 'Ready to convert' : m.system ? 'Setup needed' : 'Connecting'}</Button></TooltipTrigger><TooltipContent>{m.system?.pandoc ? 'The document converter is available on this machine.' : m.system ? 'Open Setup diagnostics to install or repair the document converter.' : 'Checking the local conversion service.'}</TooltipContent></Tooltip></div></header>
-      <nav className="ui-mobile-studio-nav" aria-label="Studio tools mobile">
-        <button type="button" aria-current={m.mode === 'convert' ? 'page' : undefined} onClick={() => m.setMode('convert')}><FileDoc size={14} />DOCX → LaTeX</button>
-        <button type="button" aria-current={m.mode === 'pdf' ? 'page' : undefined} onClick={() => m.setMode('pdf')}><FilePdf size={14} />PDF Studio</button>
-        <button type="button" aria-current={m.mode === 'hub' ? 'page' : undefined} onClick={() => m.setMode('hub')}><ArrowsLeftRight size={14} />Format Hub</button>
-        <button type="button" aria-current={m.mode === 'compare' ? 'page' : undefined} onClick={() => m.setMode('compare')}><GitDiff size={14} />Compare &amp; Clean</button>
-      </nav>
+      <header className="ui-topbar"><div><span>Workspace</span><span className="ui-breadcrumb-divider">/</span><strong>{breadcrumb}</strong></div><div><Button className="ui-library-trigger" variant="ghost" onClick={() => setLibraryOpen(true)}><FolderSimple size={16} />{m.mode === 'inbox' ? 'Conversions' : 'All documents'}</Button><Button className="ui-mobile-history" variant="ghost" size="icon-sm" aria-label="Recent documents" onClick={() => setHistoryOpen(true)}><Clock size={17} /></Button>{m.mode !== 'inbox' && <Tooltip><TooltipTrigger asChild><Button variant="outline" aria-label="Setup diagnostics" onClick={() => setSetupOpen(true)} className="ui-system-status"><span className={m.system?.pandoc ? 'available' : m.system ? 'missing' : ''} />{m.system?.pandoc ? 'Ready to convert' : m.system ? 'Setup needed' : 'Connecting'}</Button></TooltipTrigger><TooltipContent>{m.system?.pandoc ? 'The document converter is available on this machine.' : m.system ? 'Open Setup diagnostics to install or repair the document converter.' : 'Checking the local conversion service.'}</TooltipContent></Tooltip>}</div></header>
+      <nav className="ui-mobile-studio-nav" aria-label="Studio tools mobile">{studioButtons}</nav>
       <div className="ui-content">
+        {m.mode === 'inbox' && m.system?.inboxEnabled && <Suspense fallback={<p role="status">Loading inbox…</p>}><DocumentInbox history={m.history} /></Suspense>}
         {m.mode === 'pdf' && <Suspense fallback={<p role="status">Loading PDF Studio…</p>}><PdfStudio history={m.history} /></Suspense>}
         {m.mode === 'hub' && <Suspense fallback={<p role="status">Loading Format Hub…</p>}><FormatHub tectonicReady={m.system?.tectonic ?? false} /></Suspense>}
         {m.mode === 'compare' && <Suspense fallback={<p role="status">Loading Compare &amp; Clean…</p>}><CompareStudio /></Suspense>}
@@ -166,7 +173,7 @@ export function WorkspaceView({ model: m }: { model: WorkspaceModel }) {
           </section>
         </div>
         </div>
-        <footer className="ui-footer"><span><Info size={15} />Conversion runs locally. Documents are stored only on this machine.</span><button onClick={() => setGuideOpen(true)}>What converts well <ArrowUpRight size={13} /></button></footer>
+        {m.mode !== 'inbox' && <footer className="ui-footer"><span><Info size={15} />Conversion runs locally. Documents are stored only on this machine.</span><button onClick={() => setGuideOpen(true)}>What converts well <ArrowUpRight size={13} /></button></footer>}
       </div>
     </main>
     {libraryOpen && <Suspense fallback={<p role="status">Loading document library…</p>}><DocumentLibrary open={libraryOpen} onOpenChange={setLibraryOpen} onSelect={m.openJob} onRenamed={m.renamed} onDeleted={m.deleted} disabled={m.switchingDisabled} /></Suspense>}

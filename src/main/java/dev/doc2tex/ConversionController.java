@@ -23,15 +23,20 @@ class ConversionController {
     private final ConversionService service;
     private final JobStore store;
     private final Tools tools;
+    private final HostingProperties hosting;
 
-    ConversionController(ConversionService service, JobStore store, Tools tools) {
+    ConversionController(ConversionService service, JobStore store, Tools tools, HostingProperties hosting) {
         this.service = service;
         this.store = store;
         this.tools = tools;
+        this.hosting = hosting;
     }
 
     @GetMapping("/system") Map<String, Object> system() {
-        var status = new java.util.LinkedHashMap<>(tools.status()); status.put("aiLayout", service.aiLayoutStatus()); return status;
+        var status = new java.util.LinkedHashMap<>(tools.status());
+        status.put("aiLayout", service.aiLayoutStatus());
+        status.put("inboxEnabled", hosting.inboxEnabled());
+        return status;
     }
     @GetMapping("/jobs") List<Job> list() { return store.list(); }
     @GetMapping("/library")

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { ConversionReview, Job, LayoutOptions, SystemStatus } from './api'
 import { api, DEFAULT_LAYOUT, downloadText, isWorking, isMissingDocument, savedLayout, validLayout } from './api'
-import { WorkspaceView } from './WorkspaceView'
+import { WorkspaceView, type StudioMode } from './WorkspaceView'
 import { useDiscardConfirmation } from './components/DiscardConfirmation'
 import { useSourceDocument } from './useSourceDocument'
 import { clearJobDrafts, DELETED_JOB } from './drafts'
@@ -10,6 +10,7 @@ import type { LatexEditorHandle } from './LatexEditor'
 
 const MAX_FILE = 20 * 1024 * 1024
 const ACTIVE_JOB = 'doc2tex:active-job'
+const INBOX_OPEN = 'doc2tex:inbox-open'
 
 export default function App() {
   const [system, setSystem] = useState<SystemStatus | null>(null)
@@ -25,7 +26,7 @@ export default function App() {
   const [dragging, setDragging] = useState(false)
   const [copied, setCopied] = useState(false)
   const [autoPrepare, setAutoPrepare] = useState(true)
-  const [mode, setMode] = useState<'convert' | 'pdf' | 'hub' | 'compare'>('convert')
+  const [mode, setMode] = useState<StudioMode>('convert')
   const [view, setView] = useState<'source' | 'pdf' | 'review'>('source')
   const [reviewResult, setReviewResult] = useState<{ key: string; data: ConversionReview | null; error: string } | null>(null)
   const [reviewAttempt, setReviewAttempt] = useState(0)
@@ -79,7 +80,10 @@ export default function App() {
         if (controller.signal.aborted) return
         setSystem(status); setHistory(jobs)
         let id: string | null
-        try { id = sessionStorage.getItem(ACTIVE_JOB) }
+        try {
+          if (status.inboxEnabled && sessionStorage.getItem(INBOX_OPEN) && navigationVersion.current === initialNavigation) setMode('inbox')
+          id = sessionStorage.getItem(ACTIVE_JOB)
+        }
         catch { return /* History remains available when session storage is disabled. */ }
         if (!id) return
         try {
@@ -96,6 +100,14 @@ export default function App() {
       .catch((e: Error) => { if (e.name !== 'AbortError') setError('Could not connect to the conversion service. Check that Spring Boot is running.') })
     return () => { controller.abort(); if (copyTimer.current) clearTimeout(copyTimer.current) }
   }, [])
+
+  useEffect(() => {
+    if (!system?.inboxEnabled) return
+    try {
+      if (mode === 'inbox') sessionStorage.setItem(INBOX_OPEN, '1')
+      else sessionStorage.removeItem(INBOX_OPEN)
+    } catch { /* Navigation still works without tab storage. */ }
+  }, [mode, system?.inboxEnabled])
 
   useEffect(() => {
     if (!dirty) return

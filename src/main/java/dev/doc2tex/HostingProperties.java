@@ -52,4 +52,8 @@ public record HostingProperties(
     boolean hosted() {
         return !extraAllowedHosts().isEmpty();
     }
+
+    boolean inboxEnabled() {
+        return !demoMode && !hosted();
+    }
 }
