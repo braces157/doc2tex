@@ -5,7 +5,7 @@ Small, focused improvements are welcome. For a substantial feature or a new inpu
 ## Set up
 
 1. Install Java 21+ and Node.js 24 LTS.
-2. Clone your fork and install the project tools using the [README](README.md#quick-start).
+2. Clone your fork and follow the [private workspace setup](docs/private-workspace.md#quick-start) or the [Orbit quick start](README.md#quick-start).
 3. Run `npm ci` in `frontend`.
 4. Start the backend and frontend as described in [development](docs/development.md).
 
