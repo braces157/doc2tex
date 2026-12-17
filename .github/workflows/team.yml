@@ -1,0 +1,54 @@
+name: Orbit project and invoice workflows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  team:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: identity_test
+          POSTGRES_PASSWORD: temporary-test-db
+        ports: [5432/tcp]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 4s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Prepare OCR and Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr
+          npm --prefix frontend ci
+          npm --prefix frontend run lint
+          cd frontend && npx playwright install --with-deps chromium
+      - name: Verify Spring Boot, PostgreSQL, OCR and model fallback
+        env:
+          TEAM_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:${{ job.services.db.ports[5432] }}/identity_test
+          TEAM_TEST_DATABASE_PASSWORD: temporary-test-db
+        run: |
+          ./mvnw -B -ntp -f team/pom.xml verify
+          if grep -Eq 'skipped="[1-9]' team/target/surefire-reports/TEST-*.xml; then exit 1; fi
+      - name: Test the packaged service, broker recovery and two user sessions
+        run: |
+          node team/start.mjs build app
+          node team/verify.mjs

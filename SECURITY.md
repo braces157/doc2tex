@@ -2,7 +2,23 @@
 
 ## Supported scope
 
-Security fixes target the latest code on `main`. doc2TeX currently serves a single-user **local workspace**. It is not a hardened public document-processing service.
+Security fixes target the latest code on `main`. Use the private workspace and the separate Team service on trusted machines. Neither is hardened for public document processing.
+
+## Orbit team service
+
+The Compose configuration publishes only the application on loopback. Keep the port private. Registration is open, email addresses are self-asserted, and every workspace member can download its invoices and audit records. Confirm account ownership before adding members. Use synthetic data for demos.
+
+Spring Security validates bearer tokens. The browser stores them in session storage for up to 30 minutes of server validity. Sign-out removes the local token. Removing a member blocks further workspace requests with existing tokens. Per-instance login limits do not replace a deployment gateway.
+
+Protect `.data/team.env` and the database volume. Stored invoices and extracted text have no application-level encryption or automatic expiry. Treat downloaded originals as untrusted files. The optional local model receives invoice text and can suggest matching identity fields. A person must check the source. The app has no payment integration.
+
+All workspace members have access to shared projects, their files, tasks and chat. Form responses are restricted to the author, reviewers and owners. Anyone with a live guest link can read its questions and submit responses. Treat the link as a secret and revoke it after use. The server stores its hash. Keep request paths out of access logs.
+
+The optional local planner receives the goal. The assistant can send the question and project excerpts to the configured Ollama endpoint. Review citations before relying on an answer. Server-issued Ed25519 receipts identify the account and file digest. They provide no independent proof of legal identity. Treat exported text and PDF copies as sensitive.
+
+A public GitHub lookup sends the repository name to GitHub. Calendar links and email drafts can include project details. A Discord webhook lets the configured workspace owner send an update after confirmation. Keep webhook URLs in server configuration.
+
+Before public use, require verified identities, HTTPS, stronger worker isolation, upload quotas, retention and deletion policies, tested backups, and monitoring. See [Orbit operations](docs/team.md#operation-and-limits).
 
 ## Report a vulnerability privately
 
@@ -12,10 +28,11 @@ Do not open a public issue containing an exploit, private document, credential, 
 
 Reports are reviewed on a best-effort basis. Avoid testing against other people's documents, machines, or hosted instances.
 
-## Trust boundaries
+## Private workspace trust boundaries
 
 - The default listener is `127.0.0.1`; non-local hosts and cross-site browser requests are rejected.
-- Uploads are restricted to DOCX, 20 MB compressed, 100 MB expanded, and 2,000 ZIP entries.
+- The DOCX converter limits archives to 20 MB compressed, 100 MB expanded, and 2,000 ZIP entries.
+- The local inbox accepts PDF, DOCX, TXT, and MD files up to 20 MB each. It stores original files, extracted text, titles, deadlines, and notes in an unencrypted local database. Protect the data directory and any backups. Demo mode and configured hosting disable the inbox.
 - Archive traversal, macro payloads, and XML external entities are rejected or disabled.
 - Pandoc runs with `--sandbox`; Tectonic runs with `--untrusted`. Process counts, queue length, and operation duration are bounded.
 - These settings **do not provide an operating-system sandbox**. TeX engines, native image readers, and document parsers still process complex untrusted data.

@@ -1,8 +1,8 @@
 # Development and API reference
 
-Return to the [project overview](../README.md).
+This guide covers the private workspace. See the [Orbit project guide](orbit.md) and [invoice workflow](team.md) for the shared Spring Boot application, accounts, PostgreSQL, RabbitMQ and OCR. Return to the [project overview](../README.md).
 
-A local DOCX → LaTeX app built with **Spring Boot 4.1.1, Java 21+, React, TypeScript, shadcn/ui, Vite, Pandoc, and Tectonic**.
+The local document workspace uses Spring Boot 4.2, Java 21+, Spring JDBC, H2, React, TypeScript, and Vite. Pandoc and Tectonic power the publishing tools.
 
 ## What works
 
@@ -21,7 +21,7 @@ A local DOCX → LaTeX app built with **Spring Boot 4.1.1, Java 21+, React, Type
 - Keyboard-accessible shadcn tabs, radio controls, tooltips, dialogs, toasts, and download menus.
 - Conversion review with source feature counts, layout risks, tracked-change handling, and compiler warnings.
 - Conditional Noto font bundling for tested multilingual scripts, including Thai, Chinese, Japanese, Arabic, Greek, and Cyrillic.
-- Four local workspace modes: **DOCX → LaTeX**, **PDF Studio** (inspect, merge/split/reorder/rotate, privacy scrub, watermarks, page numbers, content extraction, and digital PDF → Markdown/LaTeX/DOCX), **Format Hub** (universal Pandoc multi-format conversions, round-trip workspace exports, batch ZIP queue, 6 academic templates, and offline DOI/arXiv/ISBN `.bib` extractor), and **Compare & Clean** (side-by-side PDF text & visual pixel diff, saved-version line diff, and DOCX pre-flight cleaner).
+- The local workspace includes **Document inbox** for search and deadlines, **DOCX → LaTeX**, **PDF Studio** (inspect, merge/split/reorder/rotate, privacy scrub, watermarks, page numbers, content extraction, and digital PDF → Markdown/LaTeX/DOCX), **Format Hub** (universal Pandoc multi-format conversions, round-trip workspace exports, batch ZIP queue, 6 academic templates, and offline DOI/arXiv/ISBN `.bib` extractor), and **Compare & Clean** (side-by-side PDF text & visual pixel diff, saved-version line diff, and DOCX pre-flight cleaner).
 
 ## Run on Windows
 
@@ -108,6 +108,40 @@ python scripts/check-corpus.py
 ```
 
 This writes measurements, extracted text, reviews, PDFs, and contact sheets to `.data/corpus-results`. The deterministic source fixtures and manifest live in `src/test/resources/corpus`; regenerate with `scripts/create-corpus.py` using Python with `python-docx` and Pillow. See [the test report](conversion-test-results.md) for observed results and limits.
+
+## Document inbox
+
+The inbox stores a separate copy of each import in a file-backed H2 database under `DOC2TEX_DATA_DIR`. Spring JDBC keeps original bytes, extracted text, and task details together. A unique SHA-256 digest prevents duplicate copies, including when two uploads race. To back up the inbox and conversions together, stop the app and copy the data directory.
+
+The local server exposes the inbox when `GET /api/system` returns `inboxEnabled: true`. Demo mode and configured hosting disable it. The UI sends one request per file so an invalid file cannot roll back other imports.
+
+| Method | Route | Behavior |
+|---|---|---|
+| POST | `/api/inbox` | Accepts multipart `file` with PDF, DOCX, UTF-8 TXT, or UTF-8 MD content. Returns `item` and `duplicate`. |
+| GET | `/api/inbox?query=rent&filter=OPEN&page=0&size=15` | Searches titles, filenames, notes, and extracted text. Returns `items`, matching `total`, inbox-wide `counts`, and the server date `today`. |
+| PUT | `/api/inbox/{id}` | Replaces `title`, `notes`, `status`, and `dueDate` if `revision` matches. Returns the updated item. |
+| GET | `/api/inbox/{id}/original` | Downloads the original bytes as an attachment. |
+| GET | `/api/inbox/deadlines.ics` | Downloads up to 5,000 open deadlines as all-day calendar events. Returns 204 if none are dated or 409 if the limit is exceeded. |
+| DELETE | `/api/inbox/{id}?revision=1` | Removes the inbox copy and its details if the revision matches. Returns 204. |
+
+Use `NEW`, `IN_PROGRESS`, or `DONE` for status. Send a date as `YYYY-MM-DD` or `null` to clear it. Both edits and deletes return HTTP 409 for a stale revision. Fetch the latest record before you reapply changes.
+
+The importer accepts up to 20 MB per file, 500 PDF pages, and two million extracted characters. It reads the text layer of a PDF and accepted body paragraphs of a DOCX. It does not run OCR. Titles and search terms allow up to 160 characters. Notes allow up to 2,000 characters. Pages start at zero and hold up to 100 items.
+
+The `ALL` filter includes every status. `OPEN` includes new and in-progress items. `OVERDUE` includes open items due before today. `DUE_SOON` covers today and the next six days. `DONE` keeps finished items out of both deadline lists. The inbox orders open items by earliest deadline first, with undated items last.
+
+### How the inbox handles concurrent requests
+
+[InboxReader](../src/main/java/dev/doc2tex/InboxReader.java) validates and extracts text before [InboxStore](../src/main/java/dev/doc2tex/InboxStore.java) starts a write transaction. A slow PDF parser holds no database connection. The database enforces uniqueness even when two tabs submit identical bytes at once.
+
+Updates and deletes match both the document ID and the revision in one SQL statement. If two tabs edit the same bill, the first save advances its revision. The second tab keeps its unsaved text and receives a conflict. Search uses a read transaction for the counts and page of results. It scans text for literal matches, so large collections can take longer to search.
+
+[InboxTest](../src/test/java/dev/doc2tex/InboxTest.java) sends HTTP requests to a running Spring Boot server with temporary storage. [InboxIsolationTest](../src/test/java/dev/doc2tex/InboxIsolationTest.java) checks that both hosted configurations reject requests before opening the database. Run these tests without installing converters.
+
+```sh
+./mvnw test '-Dtest=*InboxTest'
+npm --prefix frontend run test:e2e -- inbox.spec.ts
+```
 
 ## API
 
@@ -242,7 +276,7 @@ A history recovery failure keeps the job listed and retrievable, with original D
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `8080` | HTTP port (update the Vite proxy if changed) |
-| `DOC2TEX_DATA_DIR` | `.data/jobs` | Persistent local job storage |
+| `DOC2TEX_DATA_DIR` | `.data/jobs` | Persistent conversions and local inbox database |
 | `PANDOC_PATH` | `.tools/pandoc/pandoc[.exe]`, then PATH | Pandoc executable |
 | `TECTONIC_PATH` | `.tools/tectonic/tectonic[.exe]`, then PATH | Tectonic executable |
 | `DOC2TEX_FONT_DIR` | `.tools/fonts` | Optional multilingual font files and OFL licenses |

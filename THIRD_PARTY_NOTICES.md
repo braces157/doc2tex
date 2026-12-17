@@ -5,6 +5,10 @@ The [MIT license](LICENSE) covers doc2TeX's original code. Dependencies and down
 | Component | License | Distribution |
 |---|---|---|
 | Spring Boot and Spring Framework | Apache-2.0 | Maven dependencies in the executable JAR; upstream notices retained |
+| H2 Database Engine | MPL-2.0 or EPL-1.0 | Embedded inbox database in the executable JAR |
+| PostgreSQL, RabbitMQ, and optional Ollama | Upstream container images | Separate services pulled by Team Compose. Model weights retain their own licenses. |
+| Tesseract OCR | Apache-2.0 | English OCR in the Team runtime container |
+| Spring Security, Spring AMQP, JDBC, and Flyway | Upstream Maven dependencies | Team application JAR with embedded Maven dependencies and notices |
 | React, Radix, Phosphor, Tailwind, and related frontend packages | Mostly MIT; see exact inventory | Compiled browser assets |
 | PDF.js | Apache-2.0 | Browser PDF viewer and worker |
 | CodeMirror and Lezer | MIT | LaTeX editor, commands, search, highlighting and parser runtime; exact versions/licenses in the frontend inventory |
@@ -14,6 +18,7 @@ The [MIT license](LICENSE) covers doc2TeX's original code. Dependencies and down
 | PP-DocLayout-S | Apache-2.0 | Separately downloaded, checksum-pinned lightweight PaddlePaddle ONNX model (~4.7 MB) for optional local layout analysis |
 | LibreOffice | MPL-2.0 and upstream component licenses | Separately downloaded source-document renderer, invoked as a process; extracted upstream licenses and notices retained |
 | Geist font | SIL OFL-1.1 | Bundled browser font |
+| [Fraunces](frontend/team/public/assets/fraunces-OFL.txt) | SIL OFL-1.1 | Orbit planner and welcome screens |
 | Customized shadcn/ui components | MIT | Source in `frontend/src/components/ui`; [license](LICENSES/shadcn-ui.txt) |
 | Apache Maven Wrapper | Apache-2.0 | Wrapper scripts retain their upstream headers |
 | Pandoc | GPL-2.0-or-later | Separately downloaded executable, invoked as a process |

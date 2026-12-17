@@ -1,6 +1,7 @@
 target/
 frontend/node_modules/
 frontend/dist/
+frontend/dist-team/
 .tools/
 .data/
 *.log

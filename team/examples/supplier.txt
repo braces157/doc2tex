@@ -1,0 +1,4 @@
+Northwind Supplies
+Bill ref: A-2048
+Total: USD 750.00
+Due date: 2027-01-15

@@ -1,5 +1,8 @@
 .git
 target
+team/target
+frontend/dist-team
+.audit
 frontend/node_modules
 frontend/dist
 frontend/test-results

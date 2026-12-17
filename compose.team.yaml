@@ -1,0 +1,88 @@
+name: doc2tex-team
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: doc2tex
+      POSTGRES_USER: doc2tex
+      POSTGRES_PASSWORD: ${TEAM_DB_PASSWORD:?Run node team/start.mjs}
+    volumes:
+      - records:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "doc2tex"]
+      interval: 4s
+      timeout: 4s
+      retries: 15
+  rabbit:
+    image: rabbitmq:4-alpine
+    restart: unless-stopped
+    hostname: rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: doc2tex
+      RABBITMQ_DEFAULT_PASS: ${TEAM_RABBIT_PASSWORD:?Run node team/start.mjs}
+    volumes:
+      - broker:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 8s
+      timeout: 8s
+      retries: 15
+  app:
+    image: doc2tex-team:local
+    build:
+      context: .
+      dockerfile: team/Dockerfile
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${TEAM_PORT:-8090}:8090"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbit:
+        condition: service_started
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      TEAM_JDBC_URL: jdbc:postgresql://postgres:5432/doc2tex
+      TEAM_DB_PASSWORD: ${TEAM_DB_PASSWORD:?Run node team/start.mjs}
+      TEAM_RABBIT_HOST: rabbit
+      TEAM_RABBIT_PASSWORD: ${TEAM_RABBIT_PASSWORD:?Run node team/start.mjs}
+      TEAM_JWT_SECRET: ${TEAM_JWT_SECRET:?Run node team/start.mjs}
+      TEAM_OLLAMA_ENABLED: ${TEAM_AI_ENABLED:-false}
+      TEAM_OLLAMA_BASE_URL: http://ollama:11434
+      TEAM_OLLAMA_MODEL: ${TEAM_AI_MODEL:-qwen2.5:1.5b}
+      ORBIT_DISCORD_WEBHOOK: ${ORBIT_DISCORD_WEBHOOK:-}
+      ORBIT_DISCORD_WORKSPACE: ${ORBIT_DISCORD_WORKSPACE:-}
+      OMP_THREAD_LIMIT: 1
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=55.0 -Djava.awt.headless=true"
+    mem_limit: 1536m
+    cpus: 2.0
+    pids_limit: 192
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8090/actuator/health/readiness"]
+      interval: 6s
+      timeout: 4s
+      retries: 20
+      start_period: 25s
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama:latest
+    volumes:
+      - models:/root/.ollama
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 4s
+      timeout: 4s
+      retries: 15
+    mem_limit: 4g
+    cpus: 3.0
+volumes:
+  records:
+  broker:
+  models:

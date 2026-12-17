@@ -1,0 +1,68 @@
+.oc-work, .oc-work section, .oc-work aside, .oc-work article, .oc-work h2, .oc-work label,
+.oc-guest, .oc-guest label { min-width: 0; overflow-wrap: anywhere }
+.oc-split { display: grid; grid-template-columns: minmax(170px, 24%) minmax(0, 1fr); gap: 24px }
+.oc-split > aside { padding-right: 18px; border-right: 1px solid var(--line) }
+.oc-options, .oc-share { display: grid; gap: 6px; margin-top: 12px }
+.oc-options button, .oc-tabs button {
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  white-space: normal;
+  text-align: left;
+}
+.oc-options button { justify-content: flex-start; padding: 10px; min-width: 0 }
+.oc-options button span { min-width: 0 }
+.oc-work button[aria-pressed=true] { background: var(--soft); color: var(--forest); border-color: #d9e7dd }
+.oc-stream {
+  height: clamp(255px, 47dvh, 650px);
+  overflow-y: auto;
+  margin: 14px 0;
+  padding: 0 8px 0 2px;
+  border-block: 1px solid var(--line);
+}
+.oc-message { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px 0 }
+.oc-message + .oc-message { border-top: 1px solid #f2f0ea }
+.oc-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--forest);
+  font-weight: 650;
+}
+.oc-body, .oc-response dd { margin: 4px 0 9px; white-space: pre-wrap }
+.oc-message .link { gap: 5px; font-size: 12px; min-height: 26px; color: var(--forest) }
+.oc-message .link svg { font-size: 15px }
+.oc-message blockquote { margin: 8px 0; padding: 4px 10px; color: var(--muted); border-left: 3px solid var(--border) }
+.oc-compose, .oc-builder { gap: 10px; margin-top: 10px }
+.oc-compose select { width: min(56%, 180px); font-size: 13px; color: var(--forest) }
+.oc-empty { padding-block: 40px; color: var(--muted); text-align: center; margin: auto }
+.oc-empty h2 { justify-content: center }
+.oc-empty button { margin-top: 15px }
+.oc-state { padding: 4px 10px; color: var(--muted); font-size: 12px; border-radius: 20px; background: var(--paper) }
+.oc-state[data-active=true], .oc-sent { color: var(--forest); background: var(--soft) }
+.oc-controls, .oc-tabs { margin: 18px 0 }
+.oc-tabs { border-bottom: 1px solid var(--line); padding-bottom: 12px }
+.oc-builder .icon { flex: none }
+.oc-share { gap: 14px; overflow-wrap: anywhere }
+.oc-share > * { min-width: 0; white-space: normal }
+.oc-response, .oc-rule { padding: 20px 0 }
+.oc-response + .oc-response, .oc-rule { border-top: 1px solid var(--line) }
+.oc-rule:first-of-type { margin-top: 20px }
+.oc-response dt { font-size: 12px; color: var(--muted) }
+.oc-sent { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; padding: 18px; border-radius: 12px }
+.oc-guest { width: min(570px, 100%); padding: 5vh 14px; margin: auto }
+.oc-guest section { margin-top: 24px }
+@media (max-width: 780px) {
+  .oc-split { grid-template-columns: minmax(0, 1fr); gap: 16px }
+  .oc-split > aside { padding: 0 0 12px; border-right: none; border-bottom: 1px solid var(--line) }
+  .oc-options { display: flex; overflow-x: auto; padding: 4px; margin: 2px -4px 0 }
+  .oc-options button { flex: none; max-width: 210px }
+  .oc-split .oc-stream { height: clamp(210px, 38dvh, 480px) }
+  .oc-message { gap: 8px }
+  .oc-tabs { gap: 4px }
+  .oc-tabs button { padding-inline: 8px }
+}
