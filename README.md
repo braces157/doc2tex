@@ -1,6 +1,6 @@
 # Orbit
 
-Plan a project, assign work and track spending with your team. Ask [local AI](#local-ai) a question about your files and open the source behind the answer.
+Turn meeting notes into assigned work, catch deadlines in agreements and see which tasks or expenses put a project at risk. Orbit runs on your computer. [Local AI](#local-ai) is optional.
 
 [![A campus hackathon in Orbit, from the first plan and guest registration to a reviewed invoice and updated budget](docs/assets/orbit-demo.png)](docs/orbit.md)
 
@@ -18,6 +18,24 @@ node team/start.mjs
 
 Open [Orbit](http://127.0.0.1:8090), select **Create account** and create a workspace. You become its **Owner**. There’s no default admin password.
 
+## From meeting to calendar
+
+Open **Assistant → Review actions** and paste these minutes.
+
+```text
+Decision: Use the north entrance.
+Jordan will prepare name badges by 2027-01-09.
+Camille sẽ gửi lịch trình trước ngày 2027-01-08.
+```
+
+Select **Preview actions**. Orbit separates the decision from the two commitments. Check each quote, choose owners from your team and apply just the tasks you want. The board and calendar update together. You can copy a team update without sending anything.
+
+- **Check a renewal.** In **Document obligations**, try “Cancel in writing 30 days before renewal on 2027-06-15.” Verify the proposed May 16 deadline against the agreement.
+- **Cover an absence.** In **Reschedule tasks**, try “Move Jordan’s unfinished tasks to next week.” Use a teammate’s exact name. Check the seven-day shifts and any affected prerequisites before applying.
+- **Spot a risk.** Open **Overview** to find overdue work, scheduling conflicts and overspending. Follow a warning to the task or budget it came from.
+
+[See the review screen](docs/assets/orbit-actions.jpg) · [Try the full workflow](docs/orbit.md#review-a-change)
+
 ## Local AI
 
 To turn on AI, follow the [quick start](#quick-start) and use this command to start Orbit.
@@ -26,9 +44,9 @@ To turn on AI, follow the [quick start](#quick-start) and use this command to st
 node team/start.mjs --ai
 ```
 
-The first run downloads a small model (Qwen 2.5 1.5B) through Ollama. It runs on your computer. You don’t need an API key or a subscription.
+The first run downloads Qwen 2.5 1.5B for answers and Qwen3 Embedding 0.6B for related passages through Ollama. You don’t need an API key or a subscription.
 
-To try [Orbit’s fine-tuned assistant](team/ai/README.md), install [uv](https://docs.astral.sh/uv/) and run `node team/start.mjs --tuned`. This optional mode uses Qwen 3.5 for plans and invoices and a version trained on synthetic project notes for questions. Use `--ai` to switch back.
+To try **Orbit QA**, install [uv](https://docs.astral.sh/uv/) and run `node team/start.mjs --tuned`. We trained a [small adapter](https://huggingface.co/braces157/orbit-qa-bilingual) for Qwen3.5 0.8B on [3,200 fictional English and Vietnamese examples](https://huggingface.co/datasets/braces157/orbit-project-qa). This mode keeps the original Qwen3.5 for plans and invoices. [See how we trained and tested it](team/ai/README.md).
 
 **Try asking about a venue.** In a project, open **Knowledge → New note**, name it *Venue agreement* and save this text.
 

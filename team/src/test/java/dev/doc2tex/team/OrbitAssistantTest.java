@@ -52,7 +52,7 @@ class OrbitAssistantTest {
         });
         server.start();
         when(search.search(workspace, project, List.of("launch"), List.of("delivery"))).thenReturn(List.of(source));
-        return new OrbitAssistant(access, search, true, origin, "test");
+        return new OrbitAssistant(access, search, true, origin, "test", "");
     }
 
     private OrbitAssistant.Answer ask(OrbitAssistant assistant, boolean local) {
@@ -68,6 +68,29 @@ class OrbitAssistantTest {
         assertThat(result.sources()).containsExactly(source);
         assertThat(result.claims()).containsExactly(new OrbitAssistant.Claim("Friday.", 1));
         assertThat(result.mode()).isEqualTo("local");
+    }
+
+    @Test
+    void keepsSupersededDatesInContextInsteadOfPresentingThemAsCurrent() {
+        var assistant = local("""
+                {"claims":[{"text":"Friday","source":1,"quote":"Delivery on Friday"}]}
+                """);
+        for (String change : List.of("Delivery on Friday was rescheduled to Monday.",
+                "Delivery on Friday. Đính chính ngày giao hàng là thứ Hai.")) {
+            var updated = new OrbitSearch.Source("note", source.id(), source.title(), change);
+            when(search.search(workspace, project, List.of("launch"), List.of("delivery"))).thenReturn(List.of(updated));
+            var result = ask(assistant, true);
+            assertThat(result.mode()).isEqualTo("review");
+            assertThat(result.claims()).containsExactly(new OrbitAssistant.Claim(change, 1));
+        }
+    }
+
+    @Test
+    void rejectsNoteHeadingsAsEvidence() {
+        var result = ask(local("""
+                {"claims":[{"text":"Launch brief","source":1,"quote":"Launch brief"}]}
+                """), true);
+        assertThat(result.mode()).isEqualTo("fallback");
     }
 
     @Test
@@ -101,7 +124,7 @@ class OrbitAssistantTest {
         var assistant = local("");
         when(search.search(workspace, project, List.of("launch"), List.of())).thenReturn(List.of(source));
         assertThat(ask(assistant, false).sources()).containsExactly(source);
-        var disabled = new OrbitAssistant(access, search, false, origin, "test");
+        var disabled = new OrbitAssistant(access, search, false, origin, "test", "");
         assertThat(ask(disabled, true).mode()).isEqualTo("disabled");
         when(access.require(workspace, project)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
         assertThatThrownBy(() -> ask(assistant, true)).isInstanceOf(ResponseStatusException.class);
@@ -114,7 +137,7 @@ class OrbitAssistantTest {
                 .isInstanceOf(IllegalArgumentException.class);
         when(search.search(workspace, project, List.of("launch"), List.of())).thenReturn(List.of(source));
         server.start();
-        var result = ask(new OrbitAssistant(access, search, true, origin, "test"), true);
+        var result = ask(new OrbitAssistant(access, search, true, origin, "test", ""), true);
         assertThat(result.mode()).isEqualTo("fallback");
         assertThat(result.sources()).containsExactly(source);
     }

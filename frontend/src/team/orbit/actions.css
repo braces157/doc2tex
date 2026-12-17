@@ -1,0 +1,28 @@
+.panel.orbit-actions { padding: 0; min-width: 0 }
+.orbit-actions .orbit-actions-toggle {
+  width: 100%;
+  padding: 15px 20px;
+  gap: 12px;
+  color: var(--deep);
+  text-align: left;
+  white-space: normal;
+  font-size: 16px;
+}
+.orbit-actions-toggle span { flex: 1 }
+.orbit-actions-toggle small { margin-top: 3px }
+.orbit-actions-toggle svg:first-child { font-size: 23px; color: var(--forest) }
+.orbit-actions-toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg) }
+.orbit-actions-body, .orbit-proposal, .orbit-actions-saved { display: grid; gap: 14px; min-width: 0 }
+.orbit-actions-body { padding: 18px 20px; border-top: 1px solid var(--line) }
+.orbit-actions-body > *, .orbit-action-fields label { min-width: 0 }
+.orbit-actions-body button[aria-pressed=true] { color: var(--deep); background: var(--soft); border-color: #94af96 }
+.orbit-proposal { gap: 9px; padding: 14px; border: 1px solid var(--line); border-radius: 10px }
+.orbit-proposal:has(input:checked) { border-color: #94af96; background: #f6faf7 }
+.orbit-action-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr) 164px; gap: 10px }
+.orbit-action-warnings { display: grid; gap: 3px; font-size: 13px; color: #84470f }
+.orbit-actions-saved { justify-items: start }
+.orbit-actions-saved button { text-align: left; white-space: normal; overflow-wrap: anywhere }
+@media (max-width: 960px) {
+  .orbit-action-fields { grid-template-columns: minmax(0, 1fr) }
+  .orbit-actions-body, .orbit-actions .orbit-actions-toggle { padding: 14px }
+}

@@ -10,7 +10,7 @@ Install Docker with Compose v2 and Node.js 24 or newer. From the repository root
 node team/start.mjs
 ```
 
-For optional local AI, use `node team/start.mjs --ai` instead. The first run downloads Ollama and Qwen 2.5 1.5B. Allow several gigabytes of disk space. Open [Orbit](http://127.0.0.1:8090). Stop with `node team/start.mjs --profile ai down` to retain your volumes. Back up the database and `.data/team.env` together.
+For optional local AI, use `node team/start.mjs --ai` or [install Orbit QA](../team/ai/README.md) with `node team/start.mjs --tuned`. Both download Ollama, a language model and a search model. Allow several gigabytes of disk space. Open [Orbit](http://127.0.0.1:8090). Stop with `node team/start.mjs --profile ai down` to retain your volumes. Back up the database and `.data/team.env` together.
 
 ![An editable goal, template choices and dates in the project planner](assets/orbit-planner.jpg)
 
@@ -28,6 +28,18 @@ For optional local AI, use `node team/start.mjs --ai` instead. The first run dow
 ![Project progress, budget, workload and recent activity](assets/orbit.jpg)
 
 [See the planner on a phone](assets/orbit-mobile.jpg) or read the [art direction and generation prompt](orbit-artwork.md).
+
+## Review a change
+
+In a plan preview, set **Team availability**, choose **Weekdays only** and give the equipment check a prerequisite. Select **Recalculate dates**. The scheduler allows one deadline per available member per day, keeps events fixed and flags work that extends beyond the target. Edit the dates before creating the project. For a Vietnamese example, try “Tổ chức hackathon 3 ngày với 50 triệu đồng”.
+
+Save a note with the [sample minutes](../README.md#from-meeting-to-calendar). Select **Find action items** and **Preview actions**. Save decisions as a separate note, then check one proposed task and select **Apply selected**. Follow its link back to the source. Open a file and choose **Document obligations** to check a cancellation or payment clause. A calendar-day offset needs a single clear reference date. Verify it manually, especially for contracts with exceptions or business-day rules.
+
+![A decision and two proposed tasks in English and Vietnamese, with just one chosen for the team update](assets/orbit-actions.jpg)
+
+Under **Assistant → Review actions → Reschedule tasks**, enter “Move Jordan’s unfinished tasks to next week.” This moves dated, open tasks by seven calendar days. Review the changes and dependent deadlines. Copy the draft if you want to share it. Orbit sends nothing automatically. Check **Overview → Project risks** for deadline, workload and budget warnings.
+
+Previews show up to 30 proposals. The server signs the review for the current member and project for 30 minutes. Applying the same selection twice returns the same task IDs. If a source changes, preview it again. Tasks and decisions can be reviewed with AI off.
 
 ## What members can do
 
@@ -51,7 +63,7 @@ The library exports plain text in Word or Markdown format. PDF copies can contai
 ## AI and connections
 
 - The planner can ask the local model for a project title, tasks and risks. Check the preview. Dates, currency and allocations follow application rules. An unavailable model falls back to built-in plans.
-- The assistant searches the current project’s notes, files, tasks, events, costs, budget and linked invoices. With **Use local AI**, Ollama can add related search terms and select passages. The server checks citations against the source text. Unsupported replies fall back to search results. Exact text can still be irrelevant, so read the original. The model cannot approve invoices, publish messages or execute actions.
+- The assistant searches the current project’s notes, files, tasks, events, costs, budget and linked invoices. With **Use local AI**, it combines keyword results with semantic matches from up to 48 sampled excerpts. The server checks quotations against the source text. Unsupported replies fall back to search results. Exact text can still be irrelevant, so read the original. The model cannot approve invoices, publish messages or execute actions.
 - GitHub imports an open public issue into a task once per project. Email and Google Calendar links open drafts. The iCal download is a snapshot. These connections do not sync later changes.
 - Discord supports copying a report. To enable posting, set `ORBIT_DISCORD_WORKSPACE` to the workspace UUID and `ORBIT_DISCORD_WEBHOOK` to the channel webhook in server configuration. Only that workspace’s owner can confirm a post. Never commit the webhook.
 

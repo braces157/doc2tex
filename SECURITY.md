@@ -14,7 +14,9 @@ Protect `.data/team.env` and the database volume. Stored invoices and extracted 
 
 All workspace members have access to shared projects, their files, tasks and chat. Form responses are restricted to the author, reviewers and owners. Anyone with a live guest link can read its questions and submit responses. Treat the link as a secret and revoke it after use. The server stores its hash. Keep request paths out of access logs.
 
-The optional local planner receives the goal. The assistant can send the question and project excerpts to the configured Ollama endpoint. Review citations before relying on an answer. Server-issued Ed25519 receipts identify the account and file digest. They provide no independent proof of legal identity. Treat exported text and PDF copies as sensitive.
+The optional local planner receives the goal. With AI enabled for a question, Orbit can send the question and up to 48 sampled project excerpts for embedding and up to six passages for answers to the configured Ollama endpoint. An in-memory cache holds up to 1,024 vectors keyed by workspace, project, source and content hash. Local action review can send up to six passages. Training uses synthetic examples only. Check every citation and deadline against the original.
+
+Signed action previews contain source text. Treat them as private, including when sharing screenshots or logs. Approved tasks and saved decision notes are visible to workspace members. The review receipt records a selection hash and task IDs. Server-issued Ed25519 file receipts identify the account and file digest. They provide no independent proof of legal identity. Treat exported text and PDF copies as sensitive.
 
 A public GitHub lookup sends the repository name to GitHub. Calendar links and email drafts can include project details. A Discord webhook lets the configured workspace owner send an update after confirmation. Keep webhook URLs in server configuration.
 

@@ -25,7 +25,8 @@ class ProjectOverview {
     record Slice(String category, String amount) {}
     record Summary(long version, long tasks, long done, long overdue, long mine, long milestones, long notes,
                    long forms, String allocated, String spent, String recurring, String remaining,
-                   List<Activity> recent, List<Upcoming> upcoming, List<Load> workload, List<Slice> spending) {}
+                   List<Activity> recent, List<Upcoming> upcoming, List<Load> workload, List<Slice> spending,
+                   List<ProjectRisk> risks) {}
 
     record Pulse(long activity, long revision) {}
 
@@ -63,10 +64,24 @@ class ProjectOverview {
                 FROM orbit_task t LEFT JOIN team_user u ON t.assignee_id=u.id WHERE t.project_id=?
                 GROUP BY u.id,u.name ORDER BY count(*) DESC,name
                 """).param(projectId).query(Load.class).list();
-        var spending = db.sql("""
-                SELECT category,CAST(sum(amount) AS text) AS amount FROM orbit_cost WHERE project_id=? AND kind='EXPENSE'
-                GROUP BY category ORDER BY sum(amount) DESC
-                """).param(projectId).query(Slice.class).list();
+        var window = db.sql("""
+                SELECT current_date AS today,start_date,end_date,budget,currency FROM orbit_project WHERE id=?
+                """).param(projectId).query(ProjectRisk.Window.class).single();
+        var open = db.sql("""
+                SELECT t.id,t.title,t.due_date,t.assignee_id,u.name AS person,t.depends_on
+                FROM orbit_task t LEFT JOIN team_user u ON t.assignee_id=u.id
+                WHERE t.project_id=? AND t.status<>'DONE' ORDER BY t.due_date NULLS LAST,t.id
+                """).param(projectId).query(ProjectRisk.OpenTask.class).list();
+        var categories = db.sql("""
+                SELECT min(category) AS category,sum(amount) FILTER (WHERE kind='EXPENSE') AS spent,
+                       coalesce(sum(amount) FILTER (WHERE kind='ALLOCATION'),0) AS allocated,
+                       (array_agg(id ORDER BY amount DESC,id) FILTER (WHERE kind='ALLOCATION'))[1] AS allocation_id
+                FROM orbit_cost WHERE project_id=? AND kind IN ('EXPENSE','ALLOCATION')
+                GROUP BY lower(category) HAVING count(*) FILTER (WHERE kind='EXPENSE')>0
+                ORDER BY spent DESC,lower(category)
+                """).param(projectId).query(ProjectRisk.Category.class).list();
+        var spending = categories.stream().map(c -> new Slice(c.category(), c.spent().toPlainString())).toList();
+        var risks = ProjectRisk.detect(window, open, categories);
         return db.sql("""
                 SELECT (SELECT count(*) FROM orbit_activity WHERE project_id=:id),
                        count(*), count(*) FILTER (WHERE status='DONE'),
@@ -77,12 +92,11 @@ class ProjectOverview {
                        (SELECT count(*) FROM orbit_form WHERE project_id=:id AND open),
                        (SELECT coalesce(sum(amount),0) FROM orbit_cost WHERE project_id=:id AND kind='ALLOCATION'),
                        (SELECT coalesce(sum(amount),0) FROM orbit_cost WHERE project_id=:id AND kind='EXPENSE'),
-                       (SELECT coalesce(sum(amount),0) FROM orbit_cost WHERE project_id=:id AND kind='SUBSCRIPTION'),
-                       (SELECT budget FROM orbit_project WHERE id=:id)
+                       (SELECT coalesce(sum(amount),0) FROM orbit_cost WHERE project_id=:id AND kind='SUBSCRIPTION')
                 FROM orbit_task WHERE project_id=:id
                 """).param("id",projectId).param("actor",actor.id()).query((rs,n) -> new Summary(
                         rs.getLong(1),rs.getLong(2),rs.getLong(3),rs.getLong(4),rs.getLong(5),rs.getLong(6),rs.getLong(7),
                         rs.getLong(8),rs.getString(9),rs.getString(10),rs.getString(11),
-                        rs.getBigDecimal(12).subtract(rs.getBigDecimal(10)).toPlainString(),recent,upcoming,workload,spending)).single();
+                        window.budget().subtract(rs.getBigDecimal(10)).toPlainString(),recent,upcoming,workload,spending,risks)).single();
     }
 }

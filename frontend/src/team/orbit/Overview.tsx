@@ -5,6 +5,7 @@ import { message } from '../api'
 import { date } from '../model'
 import { sourceTag, type ProjectProps } from './types'
 import { amount, report, useSummary } from './summary'
+import ProjectRisks from './ProjectRisks'
 
 export default function Overview(props: ProjectProps & {reload:()=>void}) {
   const {project,user,members,go,api,path,refresh,reload} = props
@@ -57,6 +58,7 @@ export default function Overview(props: ProjectProps & {reload:()=>void}) {
         <b className={s.remaining.startsWith('-')?'orb-late':''}>{amount(s.remaining)}</b><small>{amount(s.spent)} spent of {amount(project.budget)}</small></button>
       <button onClick={()=>go('calendar')}><span>Target date <ArrowUpRight /></span><b>{date(project.endDate)}</b><small>Started {date(project.startDate)}</small></button>
     </div>
+    <ProjectRisks risks={s.risks} go={go}/>
     <div className="orb-duo">
       <section className="panel orb-list">
         <div className="between"><h2><CalendarBlank />Up next</h2><button className="link" onClick={()=>go('calendar')}>Calendar</button></div>

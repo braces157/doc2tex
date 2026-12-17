@@ -1,6 +1,8 @@
 # Orbit QA
 
-Orbit QA is a small, optional fine-tune of [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B). It learns to answer a question with a short quote and a source number. The training data contains fictional project notes. It never reads a workspace database.
+Orbit QA is a small, optional fine-tune of [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B). It takes an English or Vietnamese question and numbered passages, then returns an answer, a quotation and a source number. It can also return an empty list when the answer is missing.
+
+[Download the adapter](https://huggingface.co/braces157/orbit-qa-bilingual) · [Explore the synthetic dataset](https://huggingface.co/datasets/braces157/orbit-project-qa) · [Model card](model-card.md)
 
 ## Try it
 
@@ -10,51 +12,87 @@ Install Docker Compose, Node.js 24+ and [uv](https://docs.astral.sh/uv/). From t
 node team/start.mjs --tuned
 ```
 
-The first launch downloads the base model and installs the [saved adapter](orbit-qa.safetensors) into a separate Ollama model. Keep several gigabytes free for the base, temporary files and the merged model. You do not need to run training. Subsequent launches reuse the installed weights. The installer checks for the tested Q8_0 base and stops on an unknown revision.
+Open [Orbit](http://127.0.0.1:8090), create a project and save “Ngọc Anh phụ trách đăng ký.” in a note. Open **Assistant**, check **Use local AI** and ask “Who is responsible for registration?” Open the numbered citation and compare the answer to the original.
 
-Open [Orbit](http://127.0.0.1:8090). Save “Malik Chen is responsible for accessibility requests.” in a project note. Under **Assistant**, choose **Use local AI** and ask “Who handles accessibility requests?” Open the numbered citation to check the answer.
+| Start command | Planning and invoice suggestions | Project questions |
+|---|---|---|
+| `node team/start.mjs` | Rules and templates | Keyword search |
+| `node team/start.mjs --ai` | Qwen 2.5 1.5B | Same model with hybrid search |
+| `node team/start.mjs --tuned` | Qwen3.5 0.8B Q8_0 | Orbit QA bilingual with hybrid search |
 
-The assistant uses `orbit-qa:0.8b` for search terms and answers. Planning and invoice extraction use `qwen3.5:0.8b-q8_0`. The model cannot approve invoices. The existing `node team/start.mjs --ai` command returns to Qwen 2.5. Plain `node team/start.mjs` uses templates and search.
+The first tuned launch needs several gigabytes for the base model, temporary files, merged weights and Qwen3 Embedding 0.6B. [The installer](install.py) checks the base revision and uses [the bundled adapter](orbit-qa-bilingual.safetensors). Subsequent launches reuse `orbit-qa:bilingual`. Users do not need to train anything or create an AI account.
 
-## What changed
+When you opt in, Orbit combines keyword results with local vector search over up to 48 sampled excerpts. Large documents can have gaps. The answer model receives up to six passages. The server checks source numbers and quotations and displays search results when it cannot substantiate a model response. A real quotation can still be irrelevant or outdated. Verify the original before making a decision.
 
-The [training script](train.py) freezes the language model and caches the inputs and residuals around the final MLP projection. It trains two rank-eight matrices with 36,864 parameters in total. The loss covers answer tokens only. A fixed shortlist combines training targets with the base model’s top 32 predictions for each training position. Validation uses the full vocabulary.
+In **Review actions**, a separate checkbox lets the model suggest up to six source passages for review. Rules handle dates, member matching, rescheduling and impact warnings. The model cannot approve an invoice, apply a task change or send a message.
 
-[The generator](examples.py) produces 48 short examples. They include names, places, times, counts, conflicting details and questions with no supported answer. We trained on 42 and reserved six for checkpoint selection. The validation examples share templates with the training set. Their [loss curve](training.json) measures fit to those templates. Separate HTTP checks below test the exported model.
+## What we trained
 
-[The merger](merge.py) checks the upstream file digest, adds the trained update to the last down projection and quantizes just that tensor back to Q8_0. Ollama keeps the original weights intact. The [upstream license](../../LICENSES/qwen3.5.txt) applies to the base model.
+[The generator](corpus.py) creates 3,200 training examples, 128 validation examples and 320 test examples. Half of each split is in Vietnamese. They cover names, locations, dates, times, amounts, notice periods, decisions and questions with missing answers. The test questions use separate wording, names and venues. The sentence patterns still overlap. All examples are fictional. Training never reads a workspace database.
+
+[The encoder](encode.py) caches the frozen model’s attention outputs and residual states at positions predicting target tokens. [The trainer](bilingual.py) learns rank-eight updates to the final block’s attention output and feed-forward gate, up and down projections. We trained 135,168 parameters on an Intel Arc 130T GPU over three epochs. The loss uses 87,974 answer tokens per epoch and a shortlist of 8,293 tokens built without validation or test data. Full-vocabulary [validation loss](bilingual-training.json) fell from 0.25058 to 0.00993.
+
+[The merger](merge.py) applies the four updates to a copy of the pinned Ollama text model and requantizes those tensors to Q8_0. The original model stays available. See the [upstream license](../../LICENSES/qwen3.5.txt).
 
 ## Evaluation
 
-The [HTTP runner](evaluate.mjs) exercises the Spring Boot app with a new account, workspace and synthetic records on each instance. **Use disposable databases only.** The runner creates persistent records in whatever instance you point it at. It never deletes records.
+The [320-case test](bilingual-scores.jsonl) measures exact target sequences before quantization. We supplied the correct preceding tokens at each step and checked whether the model ranked the next target token first across its entire vocabulary. Every token of the JSON answer and end marker had to match.
 
-Each set has five plans, five note questions and five invoices. A plan needs an AI response, the expected budget, at least four tasks and a topic match. A question needs an AI answer citing the correct note, with the expected fact in each claim. An invoice needs an accepted AI suggestion and the exact supplier, identifier and total. Search and template fallbacks count as misses. The topic check cannot certify a plan’s quality, and matching a quote does not guarantee that the answer is complete.
+| Checkpoint | English | Vietnamese | Total |
+|---|---:|---:|---:|
+| Base | 0/160 | 0/160 | 0/320 |
+| First adapter | 57/160 | 25/160 | 82/320 |
+| Bilingual adapter | 128/160 | 135/160 | 263/320 |
 
-Use separate local test servers configured with `TEAM_AI_ENABLED=true`, `TEAM_AI_MODEL` and optionally `TEAM_AI_ASSISTANT_MODEL`. Replace the sample ports with the ports of those test servers.
+A different but valid JSON format can miss every exact match. This test gives the model its sources and correct prefix. It does not measure retrieval, free generation or real-world accuracy. See the [first-generation experiments](results.md) for the earlier model selection runs.
+
+### What happened in the running app
+
+We ran the packaged Spring Boot service against PostgreSQL, RabbitMQ and local Ollama on three CPUs with a 4 GiB model container. All three runs used the same adapter. The [individual responses](bilingual-live.jsonl) show how changing the application affected the result.
+
+| Run | Note answers | Plans | Invoice suggestions |
+|---|---:|---:|---:|
+| Initial | 2/5 | 5/5 | 5/5 |
+| Require evidence from the document body | 5/5 | 4/5 | 5/5 |
+| Match embedding threads to the container CPU limit | 5/5 | 5/5 | 5/5 |
+
+The first run sometimes returned the note heading as the answer. Orbit now keeps headings for retrieval and passes the body to the answer model. We also saw embedding timeouts when Ollama started 14 threads under a three-CPU limit. Setting three threads made cross-language retrieval work on this machine. The planner uses the stock model and its output varies. One plan omitted the requested theme.
+
+The [separate challenge](challenge.mjs) exposed a different failure. The model quoted the old location in both corrected notes. Orbit now shows the complete excerpt for review when it detects common English or Vietnamese change phrases. On the [12-case rerun](challenge-results.jsonl), search retrieved all 12 target notes. Eight answers matched the expected fact and citation. Both corrected notes went to review and both questions with missing facts fell back to search. This rule can miss other wording. Treat dates and amounts as suggestions and check the source.
+
+In a separate live workflow, an English question retrieved the Vietnamese registration owner. After a note edit, a Vietnamese question returned the new owner. The meeting and contract checks both used rule-based fallback when the model did not supply acceptable evidence. They still produced a reviewable task and a calculated notice date. The browser check created a plan, opened the Cedar Hall citation and extracted the sample supplier and invoice number.
+
+### Run the app checks
+
+**Use a disposable local database.** These commands create accounts, projects, notes and invoices and leave them in place. Replace 18126 with the port of a test instance using the tuned configuration.
 
 ```sh
-node team/ai/evaluate.mjs select 18120 18121
-node team/ai/evaluate.mjs test 18121 18122
+node team/ai/live.mjs 18126
+node team/ai/live.mjs 18126 --challenge
+node team/ai/evaluate.mjs test 18126
 ```
 
-The runner alternates the order of servers between scenarios. It logs each response and reports errors separately. Planning uses temperature 0.2, so individual plans can vary. [Recorded results](results.md) describe the model choices, limitations and observed misses.
+- [Workflow](live.mjs) checks cross-language search, cache invalidation after editing a note, project isolation, reviewed tasks and a cancellation date.
+- [Challenge cases](challenge.mjs) use separately written English and Vietnamese notes with corrections, multiple numbers, missing answers and misleading instructions. A correct answer must cite the right note, contain the expected fact and omit the misleading alternative. We track fallbacks separately. A fallback can also mean a model failure.
+- [HTTP evaluation](evaluate.mjs) checks five plans, five note answers and five invoices. Plans require model output, budget, task count and a topic match. Answers require the correct note and expected fact in each claim. Invoices require accepted AI evidence and the exact supplier, identifier and total. Fallbacks count as misses. The prompts have been used during development, so treat these as regression checks.
 
 ## Reproduce the training run
 
-Use Python 3.11 and the repository root. These commands use a CPU build of PyTorch. On Windows, replace `team/target/qa/bin/python` with `team/target/qa/Scripts/python.exe`.
+The recorded run used Windows and Python 3.11. From the repository root in PowerShell, run
 
-```sh
+```powershell
 uv venv --python 3.11 team/target/qa
-uv pip install --python team/target/qa torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python team/target/qa transformers==5.27.1 huggingface-hub==2.8.0 safetensors==0.8.0 numpy==2.4.6 gguf==0.19.0
-team/target/qa/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3.5-0.8B', revision='2fc06364715b967f1860aea9cf38778875588b17', local_dir='team/target/q35')"
-team/target/qa/bin/python team/ai/train.py team/target/q35 team/target/run
+$py = "team/target/qa/Scripts/python.exe"
+uv pip install --python $py torch==2.16.0 --index-url https://download.pytorch.org/whl/xpu
+uv pip install --python $py transformers==5.27.1 numpy==2.4.6 safetensors==0.8.0 gguf==0.19.0 sentencepiece
+& $py team/ai/test_corpus.py
+& $py team/ai/corpus.py
+& $py -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3.5-0.8B', revision='2fc06364715b967f1860aea9cf38778875588b17', local_dir='team/target/q35')"
+& $py team/ai/encode.py team/target/q35 team/target/states --device xpu --batch 32
+& $py team/ai/bilingual.py team/target/q35 team/target/states team/target/run --device xpu
+& $py team/ai/bilingual.py team/target/q35 team/target/states team/target/run --device xpu --evaluate
 ```
 
-The run writes a separate `adapter.safetensors` and `training.json` under `team/target/run`. Keep the released adapter unchanged when experimenting. Use the merger with a new destination and your own Ollama tag to test another checkpoint.
+Use the CPU wheel index and `--device cpu` for a CPU run. Use a fresh cache for each model, precision or data change. Hardware and precision can change the scores. The output folder contains `adapter.safetensors`, `training.json` and `scored.jsonl`. Keep the released adapter unchanged when experimenting.
 
-```sh
-team/target/qa/bin/python team/ai/merge.py base.gguf team/target/run/adapter.safetensors candidate.gguf
-```
-
-Here `base.gguf` is the text blob for the exact Ollama model in [the installer](install.py). Use the upstream Modelfile, replacing only its text blob path with the new file, and keep the projector and prompt settings. The tuned model is intended for short English project notes. Verify names, numbers and dates against the original.
+To export your own checkpoint, run `& $py team/ai/merge.py base.gguf team/target/run/adapter.safetensors candidate.gguf`. Supply the exact text blob from the pinned Ollama model in [the installer](install.py). Keep the upstream projector and prompt settings and use a separate Ollama tag.

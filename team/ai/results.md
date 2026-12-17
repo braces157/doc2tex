@@ -1,4 +1,4 @@
-# Orbit QA evaluation
+# First-generation Orbit QA evaluation
 
 The two stock models traded places between the selection and final runs. On the final five note questions, Orbit QA returned five supported answers, Qwen 2.5 returned four, and Qwen 3.5 returned three. Keep the tuned mode optional. The gain over the original default was one answer on a small synthetic set.
 

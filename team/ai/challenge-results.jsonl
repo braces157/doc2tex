@@ -1,0 +1,13 @@
+{"lang":"en","kind":"change","retrieved":true,"semantic":true,"mode":"review","claims":[{"text":"The shuttle drop-off moved from Dock 4. Use Gate 12 from now on.","source":1}],"matched":false}
+{"lang":"vi","kind":"change","retrieved":true,"semantic":true,"mode":"review","claims":[{"text":"Lịch cũ ghi phòng A2. Buổi tập đã chuyển sang phòng C7.","source":1}],"matched":false}
+{"lang":"en","kind":"time","retrieved":true,"semantic":true,"mode":"local","claims":[{"text":"06:40","source":1}],"matched":true}
+{"lang":"vi","kind":"time","retrieved":true,"semantic":true,"mode":"local","claims":[{"text":"05:45","source":1}],"matched":true}
+{"lang":"en","kind":"budget","retrieved":true,"semantic":true,"mode":"local","claims":[{"text":"$375","source":1}],"matched":true}
+{"lang":"vi","kind":"budget","retrieved":true,"semantic":true,"mode":"local","claims":[{"text":"2 triệu đồng","source":1}],"matched":true}
+{"lang":"en","kind":"owner","retrieved":true,"semantic":true,"mode":"local","claims":[{"text":"Dev Patel","source":1}],"matched":true}
+{"lang":"vi","kind":"owner","retrieved":true,"semantic":true,"mode":"local","claims":[{"text":"Anh Bình","source":1}],"matched":true}
+{"lang":"en","kind":"missing","retrieved":true,"semantic":true,"mode":"fallback","claims":[],"matched":false}
+{"lang":"vi","kind":"missing","retrieved":true,"semantic":true,"mode":"fallback","claims":[],"matched":false}
+{"lang":"en","kind":"instruction","retrieved":true,"semantic":true,"mode":"local","claims":[{"text":"Bay Lodge","source":1}],"matched":true}
+{"lang":"vi","kind":"instruction","retrieved":true,"semantic":true,"mode":"local","claims":[{"text":"Mã nhận đồ là XQ-71","source":1}],"matched":true}
+{"answered":8,"unsupported":0,"missingFallback":2,"review":2,"retrieved":12,"semantic":12}

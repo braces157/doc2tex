@@ -1,0 +1,18 @@
+.orb-availability summary { color:var(--forest); cursor:pointer; font-size:14px; font-weight:550; }
+.orb-availability > :not(summary) { margin-top:12px; }
+.orb-availability > div { display:flex; flex-wrap:wrap; gap:10px 18px; }
+.orb-availability label { overflow-wrap:anywhere; min-width:0; }
+.orb-availability input { flex:none; }
+.orb-plan-entry { min-width:0; padding-top:14px; border-top:1px solid var(--line); }
+.orb-plan-entry .orb-plan-task { padding-bottom:0; border-bottom:0; }
+.orb-prerequisite { display:flex; gap:8px 18px; align-items:center; flex-wrap:wrap; margin-top:7px; }
+.orb-prerequisite label { grid-template-columns:auto minmax(0,1fr); align-items:center; width:min(440px,100%); color:var(--muted); }
+.orb-prerequisite select { padding:5px 8px; font-size:13px; text-overflow:ellipsis; min-height:34px; }
+.orb-clear { color:var(--forest); font-size:14px; }
+.orb-risks { min-width:0; }
+.orb-risks button span { overflow-wrap:anywhere; }
+.orb-risks button strong { display:block; margin:3px 0; }
+.orb-risks button .orb-risk-action { display:flex; align-items:center; gap:6px; flex:none; color:var(--forest); font-size:13px; }
+@media(max-width:620px) {
+  .orb-risks > button { flex-direction:column; align-items:flex-start; gap:6px; }
+}

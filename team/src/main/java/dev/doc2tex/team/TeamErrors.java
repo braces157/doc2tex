@@ -2,6 +2,7 @@ package dev.doc2tex.team;
 
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -23,7 +24,7 @@ class TeamErrors {
         return ResponseEntity.status(413).body(Map.of("message", "Choose a file up to 10 MB."));
     }
 
-    @ExceptionHandler({MethodArgumentNotValidException.class, MultipartException.class})
+    @ExceptionHandler({MethodArgumentNotValidException.class, MultipartException.class, HttpMessageNotReadableException.class})
     ResponseEntity<?> badInput() {
         return ResponseEntity.badRequest().body(Map.of("message", "Check the supplied fields and file."));
     }

@@ -4,9 +4,11 @@ import { message, type Api } from '../api'
 import { ErrorNotice } from '../shared'
 import type { Member } from '../model'
 import type { Project } from './types'
+import './ProjectRisk.css'
 
 type Plan = Omit<Project, 'id' | 'revision'> & {
-  tasks: { title: string; dueDate: string | null; milestone: boolean; assigneeId: string | null }[]
+  tasks: { title: string; dueDate: string | null; milestone: boolean; assigneeId: string | null; dependsOn: number | null }[]
+  weekdaysOnly: boolean | null
   allocations: {category: string; amount: string}[]
   events: {title: string; date: string}[]
   channels: string[]; formTitle: string; questions: string[]; followUp: boolean; brief: string; source: string
@@ -32,9 +34,32 @@ function rebase(plan: Plan, start: string, end?: string): Plan {
   const oldSpan = Date.parse(plan.endDate) - Date.parse(plan.startDate)
   const map = (value: string) => !oldSpan ? shift(value, delta)
     : shift(start, Math.round((Date.parse(value) - Date.parse(plan.startDate)) / oldSpan * (Date.parse(finish) - Date.parse(start)) / 86400000))
+  const extendingOverflow = finish > plan.endDate && plan.tasks.some(t=>t.dueDate && t.dueDate > plan.endDate)
+  const taskDate = (value: string) => extendingOverflow ? shift(value, delta) : map(value)
   return {...plan, startDate: start, endDate: finish,
-    tasks: plan.tasks.map(t => ({...t, dueDate:t.dueDate ? map(t.dueDate) : null})),
+    tasks: plan.tasks.map(t => ({...t, dueDate:t.dueDate ? taskDate(t.dueDate) : null})),
     events: plan.events.map(e => ({...e, date:map(e.date)}))}
+}
+
+function withoutTask(tasks: Plan['tasks'], number: number) {
+  return tasks.filter((_, i) => i + 1 !== number).map(task => ({
+    ...task, dependsOn: task.dependsOn === number ? null
+      : task.dependsOn && task.dependsOn > number ? task.dependsOn - 1 : task.dependsOn,
+  }))
+}
+
+function scheduleIssue(plan: Plan, index: number) {
+  const task = plan.tasks[index]
+  const due = task.dueDate
+  const prerequisite = task.dependsOn && plan.tasks[task.dependsOn - 1]
+  if (prerequisite && (!prerequisite.dueDate || !due || prerequisite.dueDate >= due)) return 'Set a date after the prerequisite.'
+  if (!due) return ''
+  if (due < plan.startDate || due > plan.endDate) return 'Outside the project dates.'
+  if (plan.weekdaysOnly && [0,6].includes(new Date(due).getUTCDay())) return 'Falls on a weekend.'
+  if (task.assigneeId && plan.tasks.some(t => t !== task && t.assigneeId === task.assigneeId && t.dueDate === due)) {
+    return 'Another task is due for this person on the same day.'
+  }
+  return ''
 }
 
 export default function PlanBuilder({ api, root, templates, members, ai, canAutomate, created, cancel }: {
@@ -54,6 +79,9 @@ export default function PlanBuilder({ api, root, templates, members, ai, canAuto
   const [end, setEnd] = useState(() => shift(start, 30))
   const [currency, setCurrency] = useState('')
   const [budget, setBudget] = useState('')
+  const [weekdays, setWeekdays] = useState(false)
+  const [available, setAvailable] = useState(() => members.map(m => m.id))
+  const [scheduleError, setScheduleError] = useState('')
   const [requestId, setId] = useState(() => crypto.randomUUID())
   async function preview(template?: string) {
     if (busy) return
@@ -63,11 +91,25 @@ export default function PlanBuilder({ api, root, templates, members, ai, canAuto
     try {
       const next = template ? rebase(await api.get<Plan>(root + '/templates/' + template), start, end)
         : await api.write<Plan>(root + '/preview', {goal,kind,startDate:start,endDate:end,
-            currency:currency.trim().toUpperCase() || null,budget:budget || null,useAI})
+            currency:currency.trim().toUpperCase() || null,budget:budget || null,useAI,
+            weekdaysOnly:weekdays,availableMemberIds:available.length===members.length ? null : available})
+      setScheduleError('')
       setPlan({ ...next, followUp: canAutomate && next.followUp })
       setId(crypto.randomUUID())
       window.scrollTo(0,0)
     } catch (e) { setError(message(e)) }
+    finally { setBusy('') }
+  }
+  async function reschedule() {
+    if (busy || !plan) return
+    setBusy('Scheduling…')
+    setScheduleError('')
+    setError('')
+    try {
+      const tasks = await api.write<Plan['tasks']>(root + '/schedule', plan)
+      setPlan(current => current === plan ? {...plan, tasks} : current)
+      setSaved(false)
+    } catch (e) { setScheduleError(message(e)) }
     finally { setBusy('') }
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -106,6 +148,15 @@ export default function PlanBuilder({ api, root, templates, members, ai, canAuto
         <label>Budget<input inputMode="decimal" pattern="[0-9]{1,12}([.][0-9]{1,2})?" placeholder="From goal" value={budget} onChange={e=>setBudget(e.target.value)}/></label>
         <label>Currency<input placeholder="Auto" maxLength={3} pattern="[a-zA-Z]{3}" value={currency} onChange={e=>setCurrency(e.target.value.toUpperCase())}/></label>
       </div>
+      {kind !== 'BLANK' && <details className="orb-availability">
+        <summary>Team availability · {available.length} of {members.length} · {weekdays ? 'Weekdays' : 'All days'}</summary>
+        <label className="orb-check"><input type="checkbox" checked={weekdays} onChange={e=>setWeekdays(e.target.checked)}/>Weekdays only</label>
+        <small>Choose who can take tasks. Leave everyone unchecked for an unassigned plan.</small>
+        <div>{members.map(m=><label key={m.id} className="orb-check">
+          <input type="checkbox" checked={available.includes(m.id)} onChange={e=>setAvailable(e.target.checked
+            ? [...available,m.id] : available.filter(id=>id!==m.id))}/>{m.name}
+        </label>)}</div>
+      </details>}
       <div className="between">
         {ai && kind !== 'BLANK' ? <label className="orb-check"><input type="checkbox" checked={useAI}
           onChange={e=>setAI(e.target.checked)} />Use local AI for tasks and risks</label> : <small>{kind==='BLANK'?'Blank project':'Using built-in templates'}</small>}
@@ -120,7 +171,10 @@ export default function PlanBuilder({ api, root, templates, members, ai, canAuto
   function update(next: Partial<Plan>) {
     setPlan(previous=>previous ? {...previous,...next} : previous)
     setSaved(false)
+    setScheduleError('')
   }
+  const issues = plan.tasks.map((_,i) => scheduleIssue(plan,i))
+  const lastDue = plan.tasks.reduce((last,t)=>t.dueDate && t.dueDate>last ? t.dueDate : last,plan.endDate)
   return <form className="orb-review" onSubmit={submit}>
     <div className="between">
       <button type="button" className="plain" onClick={()=>{setPlan(undefined);setError('')}}><ArrowLeft />Revise goal</button>
@@ -139,16 +193,41 @@ export default function PlanBuilder({ api, root, templates, members, ai, canAuto
     </section>
     <section className="panel orb-fields">
       <div className="between"><h2>Tasks and milestones</h2><button type="button" disabled={plan.tasks.length>=50}
-        onClick={()=>update({tasks:[...plan.tasks,{title:'',dueDate:plan.endDate,assigneeId:null,milestone:false}]})}><Plus />Add task</button></div>
+        onClick={()=>update({tasks:[...plan.tasks,{title:'',dueDate:plan.endDate,assigneeId:null,milestone:false,dependsOn:null}]})}><Plus />Add task</button></div>
+      {!!plan.tasks.length && <>
+        <div className="between">
+          <label className="orb-check"><input type="checkbox" checked={!!plan.weekdaysOnly}
+            onChange={e=>update({weekdaysOnly:e.target.checked})}/>Weekdays only</label>
+          <button type="button" disabled={!!busy} onClick={()=>void reschedule()}><CalendarBlank/>Recalculate dates</button>
+        </div>
+        <small>Recalculation replaces task dates. It allows one deadline per person per day and schedules dependent tasks on later days. Calendar events stay fixed.</small>
+        {issues.some(Boolean) && <div className="notice" role="status">
+          {lastDue>plan.endDate ? 'Work extends to '+lastDue+'. Extend the target date or redistribute tasks.'
+            : 'Check the highlighted dates or recalculate after editing the plan.'}
+        </div>}
+        <ErrorNotice>{scheduleError}</ErrorNotice>
+      </>}
       {plan.tasks.map((task,i) => {
         const edit=(value:Partial<typeof task>)=>update({tasks:plan.tasks.map((t,j)=>i===j?{...t,...value}:t)})
-        return <div className="orb-plan-task" key={i}>
-          <input aria-label={`Task ${i+1}`} required value={task.title} maxLength={140} onChange={e=>edit({title:e.target.value})}/>
-          <select aria-label={`Assignee ${i+1}`} value={task.assigneeId || ''} onChange={e=>edit({assigneeId:e.target.value || null})}>
-            <option value="">Unassigned</option>{members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>
-          <input aria-label={`Due date ${i+1}`} type="date" value={task.dueDate || ''} onChange={e=>edit({dueDate:e.target.value || null})}/>
-          <label className="orb-check"><input type="checkbox" checked={task.milestone} onChange={e=>edit({milestone:e.target.checked})}/>Milestone</label>
-          <button className="icon plain" type="button" aria-label={`Remove task ${i+1}`} onClick={()=>update({tasks:plan.tasks.filter((_,j)=>i!==j)})}><X/></button>
+        return <div className="orb-plan-entry" key={i}>
+          <div className="orb-plan-task">
+            <input aria-label={`Task ${i+1}`} required value={task.title} maxLength={140} onChange={e=>edit({title:e.target.value})}/>
+            <select aria-label={`Assignee ${i+1}`} value={task.assigneeId || ''} onChange={e=>edit({assigneeId:e.target.value || null})}>
+              <option value="">Unassigned</option>{members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>
+            <input aria-label={`Due date ${i+1}`} type="date" value={task.dueDate || ''} onChange={e=>edit({dueDate:e.target.value || null})}/>
+            <label className="orb-check"><input type="checkbox" checked={task.milestone} onChange={e=>edit({milestone:e.target.checked})}/>Milestone</label>
+            <button className="icon plain" type="button" aria-label={`Remove task ${i+1}`} onClick={()=>update({tasks:withoutTask(plan.tasks,i+1)})}><X/></button>
+          </div>
+          <div className="orb-prerequisite">
+            <label>#{i+1} · After
+              <select aria-label={`Prerequisite ${i+1}`} value={task.dependsOn ?? ''}
+                onChange={e=>edit({dependsOn:Number(e.target.value)||null})}>
+                <option value="">No prerequisite</option>
+                {plan.tasks.map((t,j)=>i!==j && <option key={j} value={j+1}>#{j+1} · {t.title}</option>)}
+              </select>
+            </label>
+            {issues[i] && <small className="orb-late">{issues[i]}</small>}
+          </div>
         </div>
       })}
     </section>

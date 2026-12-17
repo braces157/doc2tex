@@ -30,8 +30,15 @@ if (ai) {
   const model = tuned ? 'qwen3.5:0.8b-q8_0' : process.env.TEAM_AI_MODEL || 'qwen2.5:1.5b'
   process.env.TEAM_AI_MODEL = model
   compose('--profile', 'ai', 'up', '-d', '--wait', 'ollama')
+  const embedding = process.env.TEAM_AI_EMBEDDING_MODEL ?? 'qwen3-embedding:0.6b'
+  if (embedding) {
+    const check = spawnSync('docker', ['compose', '--env-file', envFile, '-f', 'compose.team.yaml',
+      '--profile', 'ai', 'exec', '-T', 'ollama', 'ollama', 'show', embedding], { stdio: 'ignore', windowsHide: true })
+    if (check.status !== 0) compose('exec', '-T', 'ollama', 'ollama', 'pull', embedding)
+  }
+  process.env.TEAM_AI_EMBEDDING_MODEL = embedding
   if (tuned) {
-    process.env.TEAM_AI_ASSISTANT_MODEL = 'orbit-qa:0.8b'
+    process.env.TEAM_AI_ASSISTANT_MODEL = 'orbit-qa:bilingual'
     const result = spawnSync('uv', ['run', '--script', 'team/ai/install.py'], { stdio: 'inherit', windowsHide: true })
     if (result.error) console.error('The tuned assistant requires uv. Use --ai for the standard model.')
     if (result.status !== 0) process.exit(result.status ?? 1)

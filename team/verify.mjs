@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { checkBrowser } from './browser-check.mjs'
 import { checkOrbit } from './orbit-check.mjs'
+import { checkPlanning } from './planning-check.mjs'
+import { checkReviewedActions } from './review-check.mjs'
 
 const { chromium } = createRequire(new URL('../frontend/package.json', import.meta.url))('@playwright/test')
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
@@ -185,6 +187,8 @@ async function verify() {
   assert.match(csv, /INV-2048/)
   assert.equal(csv.trim().split('\r\n').length, 2)
   await checkOrbit({project,owner,reviewer,author,request,upload,scan})
+  await checkPlanning({projects,request,owner,reviewer})
+  await checkReviewedActions({projects,request,owner,reviewer,upload})
   await request(base + '/members/' + reviewer.user.id, owner.token, 'DELETE')
   await request(active, reviewer.token, 'GET', undefined, [403])
   await request(project + '/overview', reviewer.token, 'GET', undefined, [403])

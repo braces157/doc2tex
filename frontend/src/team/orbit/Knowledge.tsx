@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BookOpen, ChatCircle, CheckSquare, FileText, MagnifyingGlass, NotePencil, PencilSimple,
-  Plus, Trash, UploadSimple } from '@phosphor-icons/react'
+  Plus, Sparkle, Trash, UploadSimple } from '@phosphor-icons/react'
 import { useResource } from '../api'
 import { date, label } from '../model'
 import { Download, ErrorNotice, Pending } from '../shared'
@@ -50,6 +50,9 @@ function Reader({ project, item, open }: {
         kind: 'task', title: (selected || doc.title).replace(/\s+/g, ' ').slice(0, 160),
         body: selected || doc.body.slice(0, 3600), reference: doc.title + ' [' + kind + ':' + doc.id + ']',
       })}><Plus />{selected ? 'Task from selection' : 'Create task'}</button>
+      <button onClick={() => go('assistant', 'action:' + kind + ':' + doc.id)}>
+        <Sparkle />{note ? 'Find action items' : 'Find obligations'}
+      </button>
       {note && <button className="plain reject" onClick={() => open({ ...doc, kind: 'delete' })}><Trash />Delete</button>}
     </div>
     <details className="knowledge-proof">

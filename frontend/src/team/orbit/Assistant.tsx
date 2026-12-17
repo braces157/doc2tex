@@ -5,6 +5,7 @@ import { message } from '../api'
 import { ErrorNotice } from '../shared'
 import type { ProjectProps, Section } from './types'
 import { KnowledgeDraft, type Draft } from './KnowledgeDraft'
+import ActionsPanel from './ActionsPanel'
 
 const locations = {
   task: 'tasks', event: 'calendar', note: 'knowledge', file: 'knowledge',
@@ -14,17 +15,19 @@ type Source = { kind: keyof typeof locations; id: string; title: string; snippet
 const modes = {
   search: 'Matching passages from this project',
   local: 'Local AI summary. Check each claim against the cited passages.',
+  review: 'This passage mentions a change. Open the source to confirm which details are current.',
   disabled: 'Local AI is disabled on this server. Showing project search results.',
   fallback: 'Local AI was unavailable or returned unsupported citations. Showing project search results.',
   no_matches: 'No matching sources, even with related terms.',
 }
 type Answer = {
+  semantic: boolean
   mode: keyof typeof modes; claims: { text: string; source: number }[]; sources: Source[]; expanded: string[]
 }
 const examples = [
   [Coins, 'What is our remaining budget?'],
   [CheckSquare, 'Which tasks are due?'],
-  [BookOpen, 'Find notes and files'],
+  [BookOpen, 'Ai phụ trách đăng ký?'],
 ] as const
 
 export default function Assistant(project: ProjectProps) {
@@ -62,16 +65,17 @@ export default function Assistant(project: ProjectProps) {
       body: kind === 'task' ? body.slice(0, 3600) : body })
   }
   return <section className="knowledge knowledge-assistant">
+    <ActionsPanel key={project.focusId ?? 'manual'} {...project} />
     <div className="panel">
       <h2><Sparkle />Ask about {project.project.name}</h2>
-      <p>Search tasks, events, spending, linked invoices, notes and file text. Open a citation to check its source.</p>
+      <p>Ask in English or Vietnamese. Search project files, notes, tasks, events and costs, then open a source to check the answer.</p>
       <form onSubmit={ask}>
         <textarea aria-label="Project question" placeholder="Ask a question or search for a phrase…" rows={3}
           maxLength={400} value={question} onChange={e => setQuestion(e.target.value)} />
         <div className="between">
           <label className="knowledge-local">
             <input type="checkbox" checked={local} onChange={e => setLocal(e.target.checked)} />
-            <span>Use local AI<small>Send the question and matching excerpts to this server’s Ollama model.</small></span>
+            <span>Use local AI<small>Process your question and project text with Ollama on this server.</small></span>
           </label>
           <button className="primary" disabled={busy || !question.trim()}>
             {busy ? <SpinnerGap className="spin" /> : <MagnifyingGlass />}{busy ? 'Searching…' : local ? 'Ask assistant' : 'Search project'}
@@ -88,17 +92,18 @@ export default function Assistant(project: ProjectProps) {
     {answer && result && <div className="knowledge-response" aria-live="polite">
       <div className="panel knowledge-reader">
         <h2>{result.question}</h2>
-        <div className={answer.mode === 'fallback' || answer.mode === 'disabled' ? 'notice' : 'hint'}>
+        <div className={['fallback', 'disabled', 'review'].includes(answer.mode) ? 'notice' : 'hint'}>
           {modes[answer.mode]}
         </div>
         {result.version !== version && <small>Project activity changed. Search again for current results.</small>}
+        {answer.semantic && <small>Searched by meaning and keyword.</small>}
         {!!answer.expanded.length && <small>Related terms · {answer.expanded.join(', ')}</small>}
         {!answer.claims.length && <p>No matching evidence. Try a person’s name, a date or a project keyword.</p>}
         {answer.claims.map(({ text, source }, i) => <div className="knowledge-claim" key={i}>
           <button aria-label={'Open source ' + source} onClick={() => visit(answer.sources[source - 1])}>{source}</button>
           <span>{text}</span>
         </div>)}
-        {!!answer.claims.length && <div className="row actions">
+        {!!answer.claims.length && answer.mode !== 'review' && <div className="row actions">
           <button onClick={() => save('note')}><NotePencil />Save as note</button>
           <button onClick={() => save('task')}><Plus />Create task</button>
         </div>}

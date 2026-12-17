@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -88,6 +89,13 @@ class ProjectController {
         return planner.preview(input, people);
     }
 
+    @PostMapping("/schedule")
+    List<Task> schedule(@PathVariable UUID workspaceId, @RequestBody @Valid ProjectPlan plan) {
+        workspaces.require(workspaceId);
+        ProjectPlanner.checkDates(plan.startDate(), plan.endDate());
+        return ProjectPlanner.schedule(plan.tasks(), plan.startDate(), plan.endDate(), Boolean.TRUE.equals(plan.weekdaysOnly()));
+    }
+
     @GetMapping("/templates/{id}")
     ProjectPlan template(@PathVariable UUID workspaceId, @PathVariable UUID id) {
         workspaces.require(workspaceId);
@@ -104,9 +112,9 @@ class ProjectController {
         var template = new Template(UUID.randomUUID(), plan.name().strip());
         var snapshot = new ProjectPlan(template.name(), plan.goal(), plan.currency(), plan.budget(),
                 plan.startDate(), plan.endDate(), plan.tasks().stream()
-                .map(t -> new Task(t.title(), t.dueDate(), null, t.milestone())).toList(), plan.events(),
+                .map(t -> new Task(t.title(), t.dueDate(), null, t.milestone(), t.dependsOn())).toList(), plan.events(),
                 plan.allocations(), plan.channels(), plan.formTitle(), plan.questions(), plan.followUp(),
-                plan.brief(), "Workspace template");
+                plan.brief(), "Workspace template", plan.weekdaysOnly());
         db.sql("INSERT INTO orbit_template(id,workspace_id,name,plan,author_id) VALUES (?,?,?,CAST(? AS jsonb),?)")
                 .params(template.id(), workspaceId, template.name(), json.writeValueAsString(snapshot), member.id()).update();
         return template;
@@ -117,7 +125,7 @@ class ProjectController {
     Map<String,UUID> create(@PathVariable UUID workspaceId, @Valid @RequestBody Create request) {
         var member = workspaces.require(workspaceId);
         var plan = request.plan();
-        validate(plan);
+        var order = validate(plan);
         if (plan.followUp() && member.role().equals("SUBMITTER")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Owners and reviewers can enable automations.");
         }
@@ -134,11 +142,15 @@ class ProjectController {
             }
             return Map.of("id", id);
         }
-        for (Task task : plan.tasks()) {
+        var taskIds = new HashMap<Integer, UUID>();
+        for (int number : order) {
+            Task task = plan.tasks().get(number - 1);
             access.checkAssignee(workspaceId, task.assigneeId());
+            taskIds.put(number, UUID.randomUUID());
             db.sql("""
-                    INSERT INTO orbit_task(id,project_id,title,assignee_id,due_date,milestone) VALUES (?,?,?,?,?,?)
-                    """).params(UUID.randomUUID(), id, task.title().strip(), task.assigneeId(), task.dueDate(), task.milestone()).update();
+                    INSERT INTO orbit_task(id,project_id,title,assignee_id,due_date,milestone,depends_on) VALUES (?,?,?,?,?,?,?)
+                    """).params(taskIds.get(number), id, task.title().strip(), task.assigneeId(), task.dueDate(),
+                    task.milestone(), taskIds.get(task.dependsOn())).update();
         }
         for (Event event : plan.events()) {
             db.sql("INSERT INTO orbit_event(id,project_id,title,event_date) VALUES (?,?,?,?)")
@@ -165,13 +177,14 @@ class ProjectController {
         return Map.of("id", id);
     }
 
-    private static void validate(ProjectPlan plan) {
+    private static List<Integer> validate(ProjectPlan plan) {
         ProjectPlanner.checkDates(plan.startDate(), plan.endDate());
         if (Invoice.currencyCode(plan.currency()) == null) throw invalid("Enter a valid currency code.");
         if (!plan.formTitle().isBlank() && plan.questions().isEmpty()) throw invalid("Add a question or remove the form.");
         if (plan.allocations().stream().map(Allocation::amount).reduce(BigDecimal.ZERO, BigDecimal::add).compareTo(plan.budget()) > 0) {
             throw invalid("The allocations exceed the project budget.");
         }
+        return ProjectPlan.prerequisiteOrder(plan.tasks());
     }
 
     static ResponseStatusException invalid(String message) {

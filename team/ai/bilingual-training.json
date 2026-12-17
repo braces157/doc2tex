@@ -1,0 +1,18 @@
+[
+  {
+    "epoch": 0,
+    "validation_nll": 0.25058427453041077
+  },
+  {
+    "epoch": 1,
+    "validation_nll": 0.01476228702813387
+  },
+  {
+    "epoch": 2,
+    "validation_nll": 0.012147286906838417
+  },
+  {
+    "epoch": 3,
+    "validation_nll": 0.009933197870850563
+  }
+]

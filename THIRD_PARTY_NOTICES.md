@@ -7,7 +7,7 @@ The [MIT license](LICENSE) covers doc2TeX's original code. Dependencies and down
 | Spring Boot and Spring Framework | Apache-2.0 | Maven dependencies in the executable JAR; upstream notices retained |
 | H2 Database Engine | MPL-2.0 or EPL-1.0 | Embedded inbox database in the executable JAR |
 | PostgreSQL, RabbitMQ, and optional Ollama | Upstream container images | Separate services pulled by Team Compose. Model weights retain their own licenses. |
-| [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) | [Apache-2.0](LICENSES/qwen3.5.txt) | The optional Orbit QA adapter modifies the final MLP projection. Ollama downloads the base weights separately. |
+| [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) | [Apache-2.0](LICENSES/qwen3.5.txt) | The bilingual Orbit QA adapter modifies the last block’s attention output and feed-forward projections. Ollama downloads the base weights separately. |
 | Tesseract OCR | Apache-2.0 | English OCR in the Team runtime container |
 | Spring Security, Spring AMQP, JDBC, and Flyway | Upstream Maven dependencies | Team application JAR with embedded Maven dependencies and notices |
 | React, Radix, Phosphor, Tailwind, and related frontend packages | Mostly MIT; see exact inventory | Compiled browser assets |
