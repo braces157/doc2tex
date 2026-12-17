@@ -72,7 +72,7 @@ final class InvoiceOllama {
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json");
             byte[] body = JSON.writeValueAsBytes(Map.of("model", model, "system", SYSTEM, "prompt", excerpt,
-                    "stream", false, "format", "json", "options", Map.of(
+                    "stream", false, "think", false, "format", "json", "options", Map.of(
                             "temperature", 0, "num_predict", 256, "num_thread", 3, "num_ctx", 4096)));
             connection.setFixedLengthStreamingMode(body.length);
             try (var output = connection.getOutputStream()) {

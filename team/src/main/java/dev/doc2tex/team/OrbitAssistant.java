@@ -27,7 +27,7 @@ class OrbitAssistant {
 
     OrbitAssistant(ProjectAccess access, OrbitSearch search, @Value("${team.ollama.enabled:false}") boolean enabled,
                    @Value("${team.ollama.base-url:http://127.0.0.1:11434}") String origin,
-                   @Value("${team.ollama.model:qwen2.5:3b}") String model) {
+                   @Value("${team.ollama.assistant-model:${team.ollama.model:qwen2.5:3b}}") String model) {
         this.access = access;
         this.search = search;
         this.model = enabled ? new OrbitAssistantModel(origin, model) : null;
@@ -67,6 +67,7 @@ class OrbitAssistant {
 }
 
 final class OrbitAssistantModel {
+    private record Evidence(String question, Map<Integer, String> passages) {}
     private static final JsonMapper JSON = new JsonMapper();
     private final URI endpoint;
     private final String model;
@@ -106,7 +107,7 @@ final class OrbitAssistantModel {
                 Each answer has integer source (the passage number), quote (an entire verbatim sentence
                 of at least 6 characters that answers the question) and text (the precise answer copied
                 from that quote). If unsupported, return {"claims":[]}.
-                """, JSON.writeValueAsString(Map.of("question", question, "passages", passages)), CLAIMS).path("claims");
+                """, JSON.writeValueAsString(new Evidence(question, passages)), CLAIMS).path("claims");
         if (!result.isArray() || result.size() > 3) return List.of();
         var claims = new ArrayList<OrbitAssistant.Claim>();
         for (var node : result) {
@@ -142,7 +143,7 @@ final class OrbitAssistantModel {
             request.setRequestMethod("POST");
             request.setRequestProperty("Content-Type", "application/json");
             byte[] body = JSON.writeValueAsBytes(Map.of("model", model, "system", system, "prompt", prompt,
-                    "stream", false, "format", format, "options", Map.of(
+                    "stream", false, "think", false, "format", format, "options", Map.of(
                             "temperature", 0, "num_predict", 384, "num_ctx", 4096, "num_thread", 3)));
             request.setFixedLengthStreamingMode(body.length);
             try (var output = request.getOutputStream()) {

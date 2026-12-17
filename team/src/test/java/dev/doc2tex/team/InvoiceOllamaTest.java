@@ -59,6 +59,8 @@ class InvoiceOllamaTest {
         Extraction result = extract(invoice);
         var body = json.readTree(request.get());
         assertThat(body.path("model").asString()).isEqualTo("local-model");
+        assertThat(body.path("think").isBoolean()).isTrue();
+        assertThat(body.path("think").asBoolean()).isFalse();
         assertThat(body.path("prompt").asString()).isEqualTo(invoice);
         assertThat(body.has("tools")).isFalse();
         assertThat(result.method()).isEqualTo("TEXT+AI");

@@ -23,16 +23,25 @@ function compose(...options) {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 
-if (args.length === 1 && args[0] === '--ai') {
+const tuned = args.length === 1 && args[0] === '--tuned'
+const ai = tuned || (args.length === 1 && args[0] === '--ai')
+if (ai) {
   process.env.TEAM_AI_ENABLED = 'true'
-  const model = process.env.TEAM_AI_MODEL || 'qwen2.5:1.5b'
+  const model = tuned ? 'qwen3.5:0.8b-q8_0' : process.env.TEAM_AI_MODEL || 'qwen2.5:1.5b'
   process.env.TEAM_AI_MODEL = model
   compose('--profile', 'ai', 'up', '-d', '--wait', 'ollama')
-  compose('exec', '-T', 'ollama', 'ollama', 'pull', model)
+  if (tuned) {
+    process.env.TEAM_AI_ASSISTANT_MODEL = 'orbit-qa:0.8b'
+    const result = spawnSync('uv', ['run', '--script', 'team/ai/install.py'], { stdio: 'inherit', windowsHide: true })
+    if (result.error) console.error('The tuned assistant requires uv. Use --ai for the standard model.')
+    if (result.status !== 0) process.exit(result.status ?? 1)
+  } else {
+    compose('exec', '-T', 'ollama', 'ollama', 'pull', model)
+  }
   compose('--profile', 'ai', 'up', '--build', '--wait')
 } else if (args.length) {
   compose(...args)
 } else {
   compose('up', '--build', '--wait')
 }
-if (!args.length || args[0] === '--ai') console.log(`Open http://127.0.0.1:${process.env.TEAM_PORT || 8090}`)
+if (!args.length || ai) console.log(`Open http://127.0.0.1:${process.env.TEAM_PORT || 8090}`)

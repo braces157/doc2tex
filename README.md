@@ -28,6 +28,8 @@ node team/start.mjs --ai
 
 The first run downloads a small model (Qwen 2.5 1.5B) through Ollama. It runs on your computer. You don’t need an API key or a subscription.
 
+To try [Orbit’s fine-tuned assistant](team/ai/README.md), install [uv](https://docs.astral.sh/uv/) and run `node team/start.mjs --tuned`. This optional mode uses Qwen 3.5 for plans and invoices and a version trained on synthetic project notes for questions. Use `--ai` to switch back.
+
 **Try asking about a venue.** In a project, open **Knowledge → New note**, name it *Venue agreement* and save this text.
 
 > The robotics finals will take place in Cedar Hall. Doors open at noon.
