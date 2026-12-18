@@ -180,6 +180,10 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push commit and latest tags
         run: |
-          docker push "$IMAGE:sha-$GITHUB_SHA"
-          docker push "$IMAGE:latest"
+          # Publish the tested Linux manifest without the local BuildKit attestation index.
+          docker push --platform linux/amd64 "$IMAGE:sha-$GITHUB_SHA"
+          docker pull --platform linux/amd64 "$IMAGE:sha-$GITHUB_SHA"
+          layers() { docker image inspect "$1" --format '{{json .RootFS.Layers}}'; }
+          test "$(layers "$IMAGE:sha-$GITHUB_SHA")" = "$(layers doc2tex-team:local)"
+          docker push --platform linux/amd64 "$IMAGE:latest"
           echo "Published \`$IMAGE:sha-$GITHUB_SHA\` and \`$IMAGE:latest\`" >> "$GITHUB_STEP_SUMMARY"
