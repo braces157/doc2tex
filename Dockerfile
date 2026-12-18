@@ -9,11 +9,12 @@ FROM eclipse-temurin:21-jdk-noble AS backend-build
 WORKDIR /build
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml LICENSE THIRD_PARTY_NOTICES.md ./
+COPY scripts/maven-ci.sh scripts/
 COPY LICENSES/ LICENSES/
-RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw -B dependency:go-offline
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && bash scripts/maven-ci.sh -B dependency:go-offline
 COPY src/ src/
 COPY --from=frontend-build /build/frontend/dist frontend/dist
-RUN ./mvnw -B package
+RUN bash scripts/maven-ci.sh -B package
 
 FROM eclipse-temurin:21-jre-noble AS runtime
 RUN apt-get update \

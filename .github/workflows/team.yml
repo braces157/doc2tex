@@ -1,15 +1,39 @@
-name: Orbit project and invoice workflows
+name: Orbit CI and image
 on:
   push:
     branches: [main]
+    paths: &orbit-paths
+      - 'team/**'
+      - '!team/**/*.md'
+      - 'frontend/src/team/**'
+      - 'frontend/team/**'
+      - 'frontend/package*.json'
+      - 'frontend/tsconfig*.json'
+      - 'frontend/.oxlintrc.json'
+      - 'frontend/vite.team.config.ts'
+      - compose.team.yaml
+      - .dockerignore
+      - .node-version
+      - '.mvn/**'
+      - mvnw
+      - mvnw.cmd
+      - scripts/maven-ci.sh
+      - scripts/test-maven-ci.sh
+      - .github/workflows/team.yml
   pull_request:
+    paths: *orbit-paths
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: orbit-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   team:
+    name: Spring Boot and browser workflows
     runs-on: ubuntu-latest
     timeout-minutes: 22
     services:
@@ -29,6 +53,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: team/pom.xml
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: .node-version
@@ -41,18 +66,120 @@ jobs:
           npm --prefix frontend ci
           npm --prefix frontend run lint
           cd frontend && npx playwright install --with-deps chromium
-      - name: Verify bilingual dataset splits and source quotations
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.14'
+          enable-cache: false
+      - name: Verify training data, recorded scores and adapter export
         run: |
           python3 team/ai/test_corpus.py
           python3 team/ai/v3/test_phase.py
+          uv run --script team/ai/test_export.py
+      - name: Verify Maven retry behavior
+        run: bash scripts/test-maven-ci.sh
       - name: Verify Spring Boot, PostgreSQL, OCR and model fallback
         env:
-          TEAM_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:${{ job.services.db.ports[5432] }}/identity_test
+          TEAM_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:${{ job.services.db.ports['5432'] }}/identity_test
           TEAM_TEST_DATABASE_PASSWORD: temporary-test-db
         run: |
-          ./mvnw -B -ntp -f team/pom.xml verify
+          bash scripts/maven-ci.sh -B -ntp -f team/pom.xml verify
+          test -n "$(find team/target/surefire-reports -name 'TEST-*.xml' -print -quit)"
           if grep -Eq 'skipped="[1-9]' team/target/surefire-reports/TEST-*.xml; then exit 1; fi
       - name: Test the packaged service, broker recovery and two user sessions
         run: |
           node team/start.mjs build app
           node team/verify.mjs
+      - name: Save the image that passed the packaged tests
+        run: |
+          docker save doc2tex-team:local -o "$RUNNER_TEMP/orbit.tar"
+          cd "$RUNNER_TEMP"
+          sha256sum orbit.tar > orbit.tar.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orbit-image
+          path: |
+            ${{ runner.temp }}/orbit.tar
+            ${{ runner.temp }}/orbit.tar.sha256
+          retention-days: 1
+          compression-level: 1
+          if-no-files-found: error
+      - name: Save failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orbit-diagnostics
+          path: |
+            team/target/surefire-reports/
+            team/target/screenshots/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  inference:
+    name: Live Orbit QA v3 inference
+    needs: team
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TEAM_IMAGE: doc2tex-team:local
+      TEAM_OLLAMA_IMAGE: ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
+      COMPOSE_PROJECT_NAME: orbit-ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.14'
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: orbit-image
+          path: ${{ runner.temp }}
+      - name: Load verified application image
+        working-directory: ${{ runner.temp }}
+        run: |
+          sha256sum --check orbit.tar.sha256
+          docker load -i orbit.tar
+          rm orbit.tar
+      - name: Run local AI against a disposable project
+        run: |
+          node team/start.mjs --tuned
+          node team/ai/live.mjs 8090
+      - name: Remove disposable stack
+        if: always() && hashFiles('.data/team.env') != ''
+        run: node team/start.mjs --profile ai down --volumes
+
+  publish:
+    name: Publish tested Orbit image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: inference
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: orbit-image
+      - name: Verify image archive and tag it
+        run: |
+          sha256sum --check orbit.tar.sha256
+          docker load -i orbit.tar
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-orbit"
+          docker tag doc2tex-team:local "$image:sha-$GITHUB_SHA"
+          docker tag doc2tex-team:local "$image:latest"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push commit and latest tags
+        run: |
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+          echo "Published \`$IMAGE:sha-$GITHUB_SHA\` and \`$IMAGE:latest\`" >> "$GITHUB_STEP_SUMMARY"

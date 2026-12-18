@@ -1,4 +1,4 @@
-name: Docker Image
+name: doc2TeX image
 
 on:
   push:
@@ -14,6 +14,11 @@ on:
       - LICENSES/**
       - src/**
       - frontend/**
+      - '!frontend/src/team/**'
+      - '!frontend/team/**'
+      - '!frontend/vite.team.config.ts'
+      - .node-version
+      - scripts/maven-ci.sh
       - scripts/setup-tools.sh
       - scripts/setup-fonts.sh
       - .github/workflows/docker-image.yml

@@ -1,9 +1,27 @@
-name: CI
+name: doc2TeX desktop and conversions
 
 on:
   push:
     branches: [main]
+    paths: &desktop-paths
+      - 'src/**'
+      - 'frontend/**'
+      - '!frontend/src/team/**'
+      - '!frontend/team/**'
+      - '!frontend/vite.team.config.ts'
+      - 'packaging/**'
+      - 'scripts/**'
+      - '.mvn/**'
+      - mvnw
+      - mvnw.cmd
+      - pom.xml
+      - .node-version
+      - LICENSE
+      - THIRD_PARTY_NOTICES.md
+      - 'LICENSES/**'
+      - .github/workflows/ci.yml
   pull_request:
+    paths: *desktop-paths
   workflow_dispatch:
 
 permissions:
@@ -29,6 +47,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: pom.xml
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
@@ -63,7 +82,7 @@ jobs:
         run: npm --prefix frontend run test:e2e
       - name: Verify backend and real PDF conversions
         shell: bash
-        run: ./mvnw -B verify -Ddoc2tex.test-pdf=true
+        run: bash scripts/maven-ci.sh -B verify -Ddoc2tex.test-pdf=true
       - name: Require all regression tests to run
         shell: pwsh
         run: |

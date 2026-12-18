@@ -16,6 +16,7 @@ try {
 }
 
 const args = process.argv.slice(2)
+const build = process.env.TEAM_IMAGE ? '--no-build' : '--build'
 function compose(...options) {
   const result = spawnSync('docker', ['compose', '--env-file', envFile, '-f', 'compose.team.yaml', ...options],
     { stdio: 'inherit', windowsHide: true })
@@ -46,10 +47,10 @@ if (ai) {
   } else {
     compose('exec', '-T', 'ollama', 'ollama', 'pull', model)
   }
-  compose('--profile', 'ai', 'up', '--build', '--wait')
+  compose('--profile', 'ai', 'up', build, '--wait')
 } else if (args.length) {
   compose(...args)
 } else {
-  compose('up', '--build', '--wait')
+  compose('up', build, '--wait')
 }
 if (!args.length || ai) console.log(`Open http://127.0.0.1:${process.env.TEAM_PORT || 8090}`)

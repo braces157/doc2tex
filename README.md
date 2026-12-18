@@ -18,6 +18,18 @@ node team/start.mjs
 
 Open [Orbit](http://127.0.0.1:8090), select **Create account** and create a workspace. You become its **Owner**. There’s no default admin password.
 
+### Use the published image
+
+To skip the local Spring Boot and frontend build, pull the [Orbit image](https://github.com/braces157/doc2tex/pkgs/container/doc2tex-orbit) and set `TEAM_IMAGE` in the same terminal. Run these commands from the cloned repository. If you don’t have package access, use the quick start above.
+
+```sh
+export TEAM_IMAGE=ghcr.io/braces157/doc2tex-orbit:latest
+docker pull "$TEAM_IMAGE"
+node team/start.mjs
+```
+
+In PowerShell, use `$env:TEAM_IMAGE = 'ghcr.io/braces157/doc2tex-orbit:latest'` and `docker pull $env:TEAM_IMAGE`. For a reproducible deployment, replace `latest` with `sha-<full commit SHA>` from a successful [Orbit run](https://github.com/braces157/doc2tex/actions/workflows/team.yml). The same [AI options](#local-ai) work with this image. Models download separately.
+
 ## From meeting to calendar
 
 Open **Assistant → Review actions** and paste these minutes.

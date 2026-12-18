@@ -48,6 +48,7 @@ async function verifyWorkflow() {
   async function checkAnswer(query, expected) {
     const answer = await ask(query)
     console.log(query, answer.mode, 'semantic', answer.semantic, answer.claims)
+    assert.equal(answer.mode, 'local', 'A search fallback cannot verify model inference')
     assert(answer.semantic)
     assert(!JSON.stringify(answer).includes('Bảo Trân'))
     assert(answer.sources.some(s => s.id === note.id && s.snippet.includes(expected)))

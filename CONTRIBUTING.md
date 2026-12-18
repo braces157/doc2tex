@@ -1,4 +1,4 @@
-# Contributing to doc2TeX
+# Contributing to Orbit and doc2TeX
 
 Small, focused improvements are welcome. For a substantial feature or a new input format, open an issue first so the approach and scope can be discussed.
 
@@ -12,6 +12,29 @@ Small, focused improvements are welcome. For a substantial feature or a new inpu
 The Maven Wrapper is included; a system Maven installation is optional.
 
 ## Before opening a pull request
+
+### Orbit
+
+Orbit changes run the [Spring Boot and browser checks](.github/workflows/team.yml). Shared frontend tooling and the Maven wrapper also trigger the desktop checks. Documentation-only edits to the README skip both. The workflows can be run manually from GitHub Actions.
+
+With Docker Compose, Node.js 24, Python 3.11 or newer and uv installed, run these from the repository root.
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run lint
+cd frontend && npx playwright install chromium && cd ..
+python team/ai/test_corpus.py
+python team/ai/v3/test_phase.py
+uv run --script team/ai/test_export.py
+node team/start.mjs build app
+node team/verify.mjs
+```
+
+The packaged checks use a temporary project and remove its volumes. CI also runs the Java suite against PostgreSQL with Tesseract and rejects skipped tests. The live AI job loads that same Docker archive on a fresh runner, installs Orbit QA v3 and checks cross-language answers, changed sources, workspace isolation and reviewed actions. A search fallback fails the answer check. See [local AI verification](team/ai/v3/README.md#uploaded-documents) before running these checks against a disposable instance.
+
+Only successful Orbit pushes to `main` publish the verified image to `ghcr.io/braces157/doc2tex-orbit`. Pull requests and manual runs do not publish. The original [doc2TeX image](.github/workflows/docker-image.yml) keeps its existing package name.
+
+### doc2TeX desktop and conversions
 
 ```powershell
 npm --prefix frontend ci
