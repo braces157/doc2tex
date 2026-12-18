@@ -46,6 +46,8 @@ We fine-tuned **Qwen3.5 0.8B** to answer questions about project records in Engl
 node team/start.mjs --tuned
 ```
 
+[Model on Hugging Face](https://huggingface.co/braces157/orbit-qa-v3) · [Browse the bilingual dataset](https://huggingface.co/datasets/braces157/orbit-project-qa-v3) · [Benchmark files](https://huggingface.co/braces157/orbit-qa-v3/tree/main/evaluation)
+
 The first launch downloads the base model and Qwen3 Embedding 0.6B, then installs our [11 MB adapter](team/ai/v3/adapter/) as a separate Ollama model. Allow several gigabytes of disk space. Inference runs on the machine hosting Orbit. You don’t need a Kaggle account, API key or subscription.
 
 | Start command | Project questions | Plans and invoice suggestions |
