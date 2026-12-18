@@ -1,0 +1,60 @@
+{"id": "test-en-decision-0085", "seconds": 3.156, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-venue-0007", "seconds": 3.266, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Mọi người hỗ trợ trực đêm tập trung tại Marble Hall 1.\",\"text\":\"Marble Hall 1\"}]}"}
+{"id": "test-en-time-0010", "seconds": 4.719, "verdict": "wrong_answer", "response": "{\"claims\":[{\"source\":1,\"quote\":\"Be ready at 09:19 sharp for road closures.\",\"text\":\"09:19 sharp\"}]}"}
+{"id": "test-en-budget-0088", "seconds": 5.593, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Sau khi đặt cọc, phần chiếu phim còn dư 5,750,000 VND.\",\"text\":\"5,750,000 VND\"}]}"}
+{"id": "test-vi-decision-0085", "seconds": 6.657, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-en-venue-0030", "seconds": 5.109, "verdict": "correct", "response": "{\"claims\":[{\"source\":4,\"quote\":\"Anyone helping with poster design should head to Marble Hall 5.\",\"text\":\"Marble Hall 5\"}]}"}
+{"id": "test-en-deadline-0068", "seconds": 7.531, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Chậm nhất ngày 2028-07-29 phải chốt thiết kế áp phích.\",\"text\":\"2028-07-29\"}]}"}
+{"id": "test-vi-owner-0037", "seconds": 3.875, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Đầu mối xử lý vận chuyển hàng không là Huy Trần.\",\"text\":\"Huy Trần\"}]}"}
+{"id": "test-en-missing-0032", "seconds": 7.531, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-venue-0063", "seconds": 3.11, "verdict": "correct", "response": "{\"claims\":[{\"source\":1,\"quote\":\"Anyone helping with night shifts should head to Finch Hall 8.\",\"text\":\"Finch Hall 8\"}]}"}
+{"id": "test-vi-venue-0051", "seconds": 4.156, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Mọi người hỗ trợ kiểm tra phòng cháy tập trung tại Copper Hall 16.\",\"text\":\"Copper Hall 16\"}]}"}
+{"id": "test-en-time-0027", "seconds": 5.484, "verdict": "wrong_answer", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Be ready at 08:09 sharp for water testing.\",\"text\":\"08:09 sharp\"}]}"}
+{"id": "test-vi-action-0046", "seconds": 3.985, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Quang Hải hứa sẽ ghi lại phân luồng giao thông.\",\"text\":\"ghi lại phân luồng giao thông\"}]}"}
+{"id": "test-en-invoice-0072", "seconds": 6.375, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Please settle bill INV-CO-0049 against furniture hire.\",\"text\":\"INV-CO-0049\"}]}"}
+{"id": "test-en-time-0072", "seconds": 3.75, "verdict": "wrong_answer", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Be ready at 11:36 sharp for road closures.\",\"text\":\"11:36 sharp\"}]}"}
+{"id": "test-en-notice-0053", "seconds": 6.515, "verdict": "correct", "response": "{\"claims\":[{\"source\":1,\"quote\":\"Đơn xin ngừng chiếu phim phải đến trước ít nhất 22 ngày.\",\"text\":\"22 ngày\"}]}"}
+{"id": "test-en-notice-0009", "seconds": 3.313, "verdict": "wrong_answer", "response": "{\"claims\":[{\"source\":2,\"quote\":\"A termination letter for road closures must arrive 85 days in advance.\",\"text\":\"85 days in advance\"}]}"}
+{"id": "test-en-decision-0055", "seconds": 3.547, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-time-0031", "seconds": 4.594, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Có mặt đúng 06:48 để làm bảo quản lạnh.\",\"text\":\"06:48\"}]}"}
+{"id": "test-vi-budget-0074", "seconds": 7.421, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Sau khi đặt cọc, phần xét nghiệm nước còn dư 4,480,000 VND.\",\"text\":\"4,480,000 VND\"}]}"}
+{"id": "test-en-missing-0023", "seconds": 3.469, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-en-notice-0085", "seconds": 3.485, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-invoice-0076", "seconds": 5.078, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Đề nghị chi trả hóa đơn INV-CO-0584 cho phần dựng gian hàng.\",\"text\":\"INV-CO-0584\"}]}"}
+{"id": "test-vi-invoice-0010", "seconds": 6.875, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Đề nghị chi trả hóa đơn INV-FI-0779 cho phần xét nghiệm nước.\",\"text\":\"INV-FI-0779\"}]}"}
+{"id": "test-vi-action-0044", "seconds": 6.812, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Aya Malik hứa sẽ ghi lại dựng gian hàng.\",\"text\":\"ghi lại dựng gian hàng\"}]}"}
+{"id": "test-en-budget-0015", "seconds": 5.688, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-budget-0045", "seconds": 6.547, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-missing-0024", "seconds": 5.609, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-en-missing-0078", "seconds": 4.0, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-en-venue-0062", "seconds": 5.875, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Anyone helping with cold storage should head to Finch Hall 6.\",\"text\":\"Finch Hall 6\"}]}"}
+{"id": "test-vi-action-0032", "seconds": 4.844, "verdict": "correct", "response": "{\"claims\":[{\"source\":4,\"quote\":\"Huy Trần hứa sẽ xác nhận thiết kế áp phích.\",\"text\":\"xác nhận thiết kế áp phích\"}]}"}
+{"id": "test-vi-owner-0014", "seconds": 4.75, "verdict": "correct", "response": "{\"claims\":[{\"source\":4,\"quote\":\"Đầu mối xử lý chiếu phim là Thuỳ Dương.\",\"text\":\"Thuỳ Dương\"}]}"}
+{"id": "test-en-decision-0028", "seconds": 4.812, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Phòng mua sắm đã duyệt báo giá của Marble Services cho vận chuyển hàng không.\",\"text\":\"Marble Services\"}]}"}
+{"id": "test-vi-deadline-0020", "seconds": 6.875, "verdict": "correct", "response": "{\"claims\":[{\"source\":1,\"quote\":\"Chậm nhất ngày 2029-01-02 phải chốt chiếu phim.\",\"text\":\"2029-01-02\"}]}"}
+{"id": "test-en-owner-0032", "seconds": 6.641, "verdict": "correct", "response": "{\"claims\":[{\"source\":1,\"quote\":\"Our point of contact for booth construction is Huy Trần.\",\"text\":\"Huy Trần\"}]}"}
+{"id": "test-en-venue-0021", "seconds": 5.719, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Anyone helping with cold storage should head to Marble Hall 8.\",\"text\":\"Marble Hall 8\"}]}"}
+{"id": "test-en-invoice-0075", "seconds": 2.859, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-owner-0092", "seconds": 5.484, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Đầu mối xử lý phân luồng giao thông là Mary Grant.\",\"text\":\"Mary Grant\"}]}"}
+{"id": "test-vi-notice-0071", "seconds": 3.594, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Đơn xin ngừng vận chuyển hàng không phải đến trước ít nhất 74 ngày.\",\"text\":\"74 ngày\"}]}"}
+{"id": "test-vi-decision-0061", "seconds": 4.625, "verdict": "correct", "response": "{\"claims\":[{\"source\":1,\"quote\":\"Phòng mua sắm đã duyệt báo giá của Kite Services cho trực đêm.\",\"text\":\"Kite Services\"}]}"}
+{"id": "test-en-budget-0045", "seconds": 2.813, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-budget-0055", "seconds": 3.625, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-deadline-0070", "seconds": 5.046, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Chậm nhất ngày 2027-11-02 phải chốt vận chuyển hàng không.\",\"text\":\"2027-11-02\"}]}"}
+{"id": "test-vi-invoice-0013", "seconds": 5.579, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Please settle bill INV-MA-0468 against water testing.\",\"text\":\"INV-MA-0468\"}]}"}
+{"id": "test-vi-missing-0020", "seconds": 3.296, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-deadline-0038", "seconds": 4.766, "verdict": "correct", "response": "{\"claims\":[{\"source\":1,\"quote\":\"We have until 2027-03-20 to close out air freight.\",\"text\":\"2027-03-20\"}]}"}
+{"id": "test-en-deadline-0095", "seconds": 3.531, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-en-deadline-0046", "seconds": 5.047, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"We have until 2029-05-02 to close out night shifts.\",\"text\":\"2029-05-02\"}]}"}
+{"id": "test-vi-notice-0024", "seconds": 3.953, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Đơn xin ngừng xét nghiệm nước phải đến trước ít nhất 83 ngày.\",\"text\":\"83 ngày\"}]}"}
+{"id": "test-en-owner-0091", "seconds": 4.672, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Our point of contact for furniture hire is Jon Cole.\",\"text\":\"Jon Cole\"}]}"}
+{"id": "test-en-action-0022", "seconds": 4.5, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"On 2028-10-20, Quang Hải promised to document film screenings.\",\"text\":\"document film screenings\"}]}"}
+{"id": "test-vi-time-0095", "seconds": 2.672, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-vi-notice-0056", "seconds": 3.609, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Đơn xin ngừng bảo quản lạnh phải đến trước ít nhất 54 ngày.\",\"text\":\"54 ngày\"}]}"}
+{"id": "test-vi-missing-0031", "seconds": 3.704, "verdict": "abstained", "response": "{\"claims\":[]}"}
+{"id": "test-en-owner-0089", "seconds": 4.203, "verdict": "correct", "response": "{\"claims\":[{\"source\":3,\"quote\":\"Our point of contact for furniture hire is Quang Hải.\",\"text\":\"Quang Hải\"}]}"}
+{"id": "test-en-action-0028", "seconds": 4.406, "verdict": "correct", "response": "{\"claims\":[{\"source\":1,\"quote\":\"Jon Cole hứa sẽ kiểm tra bảo quản lạnh.\",\"text\":\"kiểm tra bảo quản lạnh\"}]}"}
+{"id": "test-en-invoice-0031", "seconds": 5.859, "verdict": "correct", "response": "{\"claims\":[{\"source\":2,\"quote\":\"Please settle bill INV-HA-0492 against air freight.\",\"text\":\"INV-HA-0492\"}]}"}
+{"id": "test-vi-time-0027", "seconds": 3.063, "verdict": "correct", "response": "{\"claims\":[{\"source\":4,\"quote\":\"Có mặt đúng 07:36 để làm phân luồng giao thông.\",\"text\":\"07:36\"}]}"}
+{"id": "test-vi-decision-0029", "seconds": 2.625, "verdict": "correct", "response": "{\"claims\":[{\"source\":1,\"quote\":\"Phòng mua sắm đã duyệt báo giá của Finch Services cho kiểm tra phòng cháy.\",\"text\":\"Finch Services\"}]}"}
+{"id": "test-en-action-0098", "seconds": 2.562, "verdict": "correct", "response": "{\"claims\":[{\"source\":1,\"quote\":\"Mary Grant hứa sẽ sắp xếp vận chuyển hàng không.\",\"text\":\"sắp xếp vận chuyển hàng không\"}]}"}

@@ -1,0 +1,149 @@
+{
+  "overall": {
+    "cases": 2000,
+    "baseline_exact": 610,
+    "candidate_exact": 1667,
+    "gained": 1132,
+    "lost": 75
+  },
+  "en": {
+    "cases": 1000,
+    "baseline_exact": 259,
+    "candidate_exact": 805,
+    "gained": 598,
+    "lost": 52
+  },
+  "topic/action": {
+    "cases": 200,
+    "baseline_exact": 5,
+    "candidate_exact": 46,
+    "gained": 43,
+    "lost": 2
+  },
+  "mode/plain": {
+    "cases": 200,
+    "baseline_exact": 116,
+    "candidate_exact": 163,
+    "gained": 62,
+    "lost": 15
+  },
+  "mode/mixed": {
+    "cases": 400,
+    "baseline_exact": 134,
+    "candidate_exact": 322,
+    "gained": 203,
+    "lost": 15
+  },
+  "mode/correction": {
+    "cases": 200,
+    "baseline_exact": 35,
+    "candidate_exact": 168,
+    "gained": 136,
+    "lost": 3
+  },
+  "mode/cross": {
+    "cases": 400,
+    "baseline_exact": 109,
+    "candidate_exact": 339,
+    "gained": 237,
+    "lost": 7
+  },
+  "mode/instruction": {
+    "cases": 200,
+    "baseline_exact": 77,
+    "candidate_exact": 163,
+    "gained": 97,
+    "lost": 11
+  },
+  "mode/conflict": {
+    "cases": 200,
+    "baseline_exact": 14,
+    "candidate_exact": 200,
+    "gained": 186,
+    "lost": 0
+  },
+  "mode/brief": {
+    "cases": 200,
+    "baseline_exact": 58,
+    "candidate_exact": 160,
+    "gained": 112,
+    "lost": 10
+  },
+  "mode/archive": {
+    "cases": 200,
+    "baseline_exact": 67,
+    "candidate_exact": 152,
+    "gained": 99,
+    "lost": 14
+  },
+  "topic/budget": {
+    "cases": 200,
+    "baseline_exact": 54,
+    "candidate_exact": 196,
+    "gained": 143,
+    "lost": 1
+  },
+  "topic/deadline": {
+    "cases": 200,
+    "baseline_exact": 37,
+    "candidate_exact": 200,
+    "gained": 163,
+    "lost": 0
+  },
+  "topic/decision": {
+    "cases": 200,
+    "baseline_exact": 75,
+    "candidate_exact": 194,
+    "gained": 122,
+    "lost": 3
+  },
+  "topic/invoice": {
+    "cases": 200,
+    "baseline_exact": 20,
+    "candidate_exact": 199,
+    "gained": 179,
+    "lost": 0
+  },
+  "topic/missing": {
+    "cases": 200,
+    "baseline_exact": 95,
+    "candidate_exact": 200,
+    "gained": 105,
+    "lost": 0
+  },
+  "topic/notice": {
+    "cases": 200,
+    "baseline_exact": 109,
+    "candidate_exact": 122,
+    "gained": 65,
+    "lost": 52
+  },
+  "topic/owner": {
+    "cases": 200,
+    "baseline_exact": 105,
+    "candidate_exact": 200,
+    "gained": 95,
+    "lost": 0
+  },
+  "topic/time": {
+    "cases": 200,
+    "baseline_exact": 69,
+    "candidate_exact": 110,
+    "gained": 58,
+    "lost": 17
+  },
+  "topic/venue": {
+    "cases": 200,
+    "baseline_exact": 41,
+    "candidate_exact": 200,
+    "gained": 159,
+    "lost": 0
+  },
+  "vi": {
+    "cases": 1000,
+    "baseline_exact": 351,
+    "candidate_exact": 862,
+    "gained": 534,
+    "lost": 23
+  }
+}

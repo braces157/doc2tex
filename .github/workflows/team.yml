@@ -42,7 +42,9 @@ jobs:
           npm --prefix frontend run lint
           cd frontend && npx playwright install --with-deps chromium
       - name: Verify bilingual dataset splits and source quotations
-        run: python3 team/ai/test_corpus.py
+        run: |
+          python3 team/ai/test_corpus.py
+          python3 team/ai/v3/test_phase.py
       - name: Verify Spring Boot, PostgreSQL, OCR and model fallback
         env:
           TEAM_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:${{ job.services.db.ports[5432] }}/identity_test

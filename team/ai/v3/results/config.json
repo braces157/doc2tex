@@ -1,0 +1,35 @@
+{
+  "accumulation": 8,
+  "alpha": 16,
+  "base": "Qwen/Qwen3.5-0.8B",
+  "base_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+  "code": {
+    "fit.py": "ecebdaf0dcbbcecc59b5be23ad1b0ce153435de810ccff00fc36ee68f557560b",
+    "score.py": "8238c4922416ba075e7f5517b3f9dfd72ed0808f914681be619abe07fdf6e165"
+  },
+  "epochs": 1,
+  "examples": 30000,
+  "lr": 0.0001,
+  "manifest_sha256": "d3d6800c66335c55b70c2b6e7993d15fdd91fd1e888d443d79e58f4a39892389",
+  "micro": 2,
+  "packages": {
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "peft": "0.22.0",
+    "safetensors": "0.8.0",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.27.1"
+  },
+  "quantization": "NF4",
+  "rank": 8,
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "seed": 157,
+  "smoke": false,
+  "steps": 1875,
+  "targets": [
+    "gate_proj",
+    "up_proj",
+    "down_proj",
+    "o_proj"
+  ]
+}

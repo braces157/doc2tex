@@ -1,0 +1,16 @@
+{"split": "test", "i": 0, "task": "invoice", "ok": true, "mode": "TEXT+AI", "output": ["Saffron Sound Systems", "R-975"]}
+{"split": "test", "i": 0, "task": "answer", "ok": true, "mode": "local", "output": [{"text": "Birch Pavilion", "source": 1}]}
+{"split": "test", "i": 0, "task": "plan", "ok": true, "mode": "Local AI + template", "output": ["Secure venue and equipment", "Arrange clock mechanism", "Prepare game boards", "Select participants", "Coordinate logistics"]}
+{"split": "test", "i": 1, "task": "invoice", "ok": true, "mode": "TEXT+AI", "output": ["Snow Peak Design", "WD/882"]}
+{"split": "test", "i": 1, "task": "answer", "ok": true, "mode": "local", "output": [{"text": "07:15", "source": 1}]}
+{"split": "test", "i": 1, "task": "plan", "ok": true, "mode": "Local AI + template", "output": ["Book the guided boat ticket ($800)", "Reserve accommodation in Lisbon", "Plan activities for the day", "Arrange transportation from airport to hotel", "Coordinate with a local guide"]}
+{"split": "test", "i": 2, "task": "invoice", "ok": true, "mode": "TEXT+AI", "output": ["Finch Studio", "ST.471"]}
+{"split": "test", "i": 2, "task": "answer", "ok": true, "mode": "local", "output": [{"text": "Malik Chen", "source": 1}]}
+{"split": "test", "i": 2, "task": "plan", "ok": true, "mode": "Local AI + template", "output": ["Define target customer segments and pricing strategy.", "Secure initial funding for equipment and inventory.", "Establish operational logistics and delivery routes.", "Develop marketing campaigns to attract first customers.", "Implement quality control measures for compost waste."]}
+{"split": "test", "i": 3, "task": "invoice", "ok": true, "mode": "TEXT+AI", "output": ["Lake View Tech", "LV-200"]}
+{"split": "test", "i": 3, "task": "answer", "ok": true, "mode": "local", "output": [{"text": "61037", "source": 1}]}
+{"split": "test", "i": 3, "task": "plan", "ok": true, "mode": "Local AI + template", "output": ["Research current ocean pollution statistics and trends.", "Gather data on specific pollutants affecting different regions.", "Draft the presentation outline including speaker notes.", "Create visual aids such as charts or infographics for the audience.", "Prepare a script for the opening and closing remarks."]}
+{"split": "test", "i": 4, "task": "invoice", "ok": true, "mode": "TEXT+AI", "output": ["Polar Tea House", "T-901"]}
+{"split": "test", "i": 4, "task": "answer", "ok": true, "mode": "local", "output": [{"text": "twenty laptops", "source": 1}]}
+{"split": "test", "i": 4, "task": "plan", "ok": true, "mode": "Local AI + template", "output": ["Secure venue space and secure the band's equipment.", "Arrange catering menu and prepare food trucks.", "Plan marketing strategy for the event.", "Coordinate logistics for transportation and setup.", "Execute the event day with a jazz performance."]}
+{"split": "test", "score": {"plan": 5, "answer": 5, "invoice": 5, "errors": 0}}

@@ -46,7 +46,9 @@ node team/start.mjs --ai
 
 The first run downloads Qwen 2.5 1.5B for answers and Qwen3 Embedding 0.6B for related passages through Ollama. You don’t need an API key or a subscription.
 
-To try **Orbit QA**, install [uv](https://docs.astral.sh/uv/) and run `node team/start.mjs --tuned`. We trained a [small adapter](https://huggingface.co/braces157/orbit-qa-bilingual) for Qwen3.5 0.8B on [3,200 fictional English and Vietnamese examples](https://huggingface.co/datasets/braces157/orbit-project-qa). This mode keeps the original Qwen3.5 for plans and invoices. [See how we trained and tested it](team/ai/README.md).
+To try **Orbit QA v3**, install [uv](https://docs.astral.sh/uv/) and run `node team/start.mjs --tuned`. We trained an [11 MB adapter](team/ai/v3/adapter/) for Qwen3.5 0.8B on 30,000 fictional English and Vietnamese examples. The first launch downloads the base and search models separately. Plans and invoices keep using the original Qwen3.5. Run `node team/start.mjs --tuned-v2` to switch back.
+
+In a [small document check](team/ai/v3/README.md#uploaded-documents), Orbit with v3 answered 11 of 12 questions with the correct fact and file citation. It showed search results for four questions whose answers were missing. Check the original before acting on a deadline or amount.
 
 **Try asking about a venue.** In a project, open **Knowledge → New note**, name it *Venue agreement* and save this text.
 

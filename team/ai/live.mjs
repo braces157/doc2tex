@@ -6,9 +6,10 @@ const port = process.argv[2]
 if (!/^\d{4,5}$/.test(port)) throw Error('Usage: node team/ai/live.mjs PORT')
 let token
 async function call(path, data, method = data ? 'POST' : 'GET') {
+  const upload = data instanceof FormData
   const response = await fetch('http://127.0.0.1:' + port + '/api' + path, {
-    method, headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
-    body: JSON.stringify(data), signal: AbortSignal.timeout(85000),
+    method, headers: { ...(!upload && { 'Content-Type': 'application/json' }), ...(token && { Authorization: 'Bearer ' + token }) },
+    body: upload ? data : JSON.stringify(data), signal: AbortSignal.timeout(85000),
   })
   assert(response.ok, method + ' ' + path + ' returned ' + response.status)
   if (response.status !== 204) return response.json()
@@ -24,7 +25,10 @@ async function create(goal) {
   return projects + '/' + (await call(projects, { requestId: randomUUID(), plan })).id
 }
 
-if (process.argv[3] === '--challenge') {
+if (process.argv[3] === '--documents') {
+  const { documents } = await import('./v3/documents.mjs')
+  await documents(call, create)
+} else if (process.argv[3] === '--challenge') {
   const { challenge } = await import('./challenge.mjs')
   await challenge(call, create)
 } else {

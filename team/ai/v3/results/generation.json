@@ -1,0 +1,12 @@
+{
+  "count": 60,
+  "verdicts": {
+    "abstained": 17,
+    "correct": 39,
+    "wrong_answer": 4
+  },
+  "median_seconds": 4.649,
+  "model": "orbit-qa:v3",
+  "per_group": 3,
+  "manifest": "cfe3fee4fe2701fb9b3bbe127114785ecc54aa7c383e4978407725afce549e0c"
+}

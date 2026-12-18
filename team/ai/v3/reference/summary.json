@@ -1,0 +1,16 @@
+{
+  "examples": 2000,
+  "exact": 610,
+  "tokens": 60734,
+  "correct": 58661,
+  "seconds": 578.31,
+  "batch": 12,
+  "split": "test",
+  "manifest_sha256": "d3d6800c66335c55b70c2b6e7993d15fdd91fd1e888d443d79e58f4a39892389",
+  "model": "orbit-qa:bilingual",
+  "adapter_sha256": "c0e5df66bab12bfa9ab02a0568b801fa66db8c67549d1a38c47bcb1862c49ffa",
+  "device": "xpu",
+  "torch": "2.16.0+xpu",
+  "dtype": "torch.float16",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17"
+}

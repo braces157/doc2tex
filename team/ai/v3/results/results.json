@@ -1,0 +1,30 @@
+{
+  "adapter_sha256": "6f3a3f2a28652c3011ebb7fc088eb946e57a462fb161fb110c16e1991c696dbf",
+  "device": "Tesla T4",
+  "evaluation_dtype": "torch.float16",
+  "peak_cuda_bytes": 2192777728,
+  "resumed_from": 0,
+  "steps": 1875,
+  "test": {
+    "batch": 2,
+    "correct": 60400,
+    "exact": 1667,
+    "examples": 2000,
+    "manifest_sha256": "d3d6800c66335c55b70c2b6e7993d15fdd91fd1e888d443d79e58f4a39892389",
+    "seconds": 105.17,
+    "split": "test",
+    "tokens": 60734
+  },
+  "trainable": 2801664,
+  "training_seconds_this_session": 16248.57,
+  "validation": {
+    "batch": 2,
+    "correct": 27310,
+    "exact": 972,
+    "examples": 1000,
+    "manifest_sha256": "d3d6800c66335c55b70c2b6e7993d15fdd91fd1e888d443d79e58f4a39892389",
+    "seconds": 53.63,
+    "split": "validation",
+    "tokens": 27338
+  }
+}

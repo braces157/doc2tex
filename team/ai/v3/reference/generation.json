@@ -1,0 +1,16 @@
+{
+  "count": 60,
+  "verdicts": {
+    "ungrounded": 20,
+    "wrong_source": 3,
+    "correct": 18,
+    "false_answer": 10,
+    "wrong_answer": 6,
+    "abstained": 2,
+    "missed": 1
+  },
+  "median_seconds": 3.469,
+  "model": "orbit-qa:bilingual",
+  "per_group": 3,
+  "manifest": "cfe3fee4fe2701fb9b3bbe127114785ecc54aa7c383e4978407725afce549e0c"
+}

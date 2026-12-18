@@ -95,6 +95,25 @@ class OrbitAssistant {
 }
 
 final class OrbitAssistantModel {
+    private static final Pattern PERSON = Pattern.compile("(?iU)^\\s*(?:who|ai|người nào|which person)\\b");
+    private static final Pattern DURATION = Pattern.compile("(?iU)\\b(?:how long|bao lâu|how many (?:days|weeks|months|years))\\b");
+    private static final Pattern CODE = Pattern.compile(
+            "(?iU)(?:^\\s*(?:what(?:'s| is)|which|give me|tell me)\\b.*\\b(?:code|pin)\\s*[?.!]*$|"
+            + "^\\s*mã\\b.*\\b(?:là gì|bao nhiêu)\\s*[?.!]*$)");
+    private static final Pattern REFERENCE = Pattern.compile("(?iU)(?=.*\\d)[\\p{L}\\d._/#-]+");
+    private static final Pattern CALENDAR_DATE = Pattern.compile("\\d{1,4}[-/.]\\d{1,2}[-/.]\\d{1,4}");
+
+    static boolean mismatchedAnswer(String question, String answer) {
+        // Quotes can be genuine yet answer a different question. Show the source in search instead.
+        if (PERSON.matcher(question).find() && REFERENCE.matcher(answer).matches()) return true;
+        if (DURATION.matcher(question).find() && CALENDAR_DATE.matcher(answer).matches()) return true;
+        if (CODE.matcher(question).find()) {
+            return question.toLowerCase(Locale.ROOT).contains(answer.toLowerCase(Locale.ROOT))
+                    || (answer.contains(" ") && answer.codePoints().noneMatch(Character::isDigit));
+        }
+        return false;
+    }
+
     private record Evidence(String question, Map<Integer, String> passages) {}
     private static final JsonMapper JSON = new JsonMapper();
     private final URI endpoint;
@@ -153,6 +172,7 @@ final class OrbitAssistantModel {
             if (answer.isBlank() || !quote.toLowerCase(Locale.ROOT).contains(answer.toLowerCase(Locale.ROOT))) {
                 text = quote;
             }
+            if (mismatchedAnswer(question, text.replaceFirst("[.!?]+$", "").strip())) return List.of();
             // Action review verifies the entire source line, even if the short answer is just a date.
             claims.add(new OrbitAssistant.Claim(sources.get(id - 1).kind().equals("excerpt") ? quote : text, id));
         }

@@ -18,7 +18,7 @@ A small LoRA adapter for answering English and Vietnamese questions about projec
 
 ## Use with Orbit
 
-Install Docker Compose, Node.js 24+ and uv. In the Orbit repository run `node team/start.mjs --tuned`. The repository includes the same adapter as this release. Ollama downloads the base model separately. Orbit's [installer and merger](https://github.com/braces157/doc2tex/tree/main/team/ai) apply the update to a copy of the pinned Q8_0 text weights. This custom safetensors layout requires the supplied merger. It has no PEFT configuration and cannot run alone.
+Install Docker Compose, Node.js 24+ and uv. In the Orbit repository run `node team/start.mjs --tuned-v2`. The repository includes the same adapter as this release. Ollama downloads the base model separately. Orbit's [installer and merger](https://github.com/braces157/doc2tex/tree/main/team/ai) apply the update to a copy of the pinned Q8_0 text weights. This custom safetensors layout requires the supplied merger. It has no PEFT configuration and cannot run alone.
 
 ## Training and evaluation
 

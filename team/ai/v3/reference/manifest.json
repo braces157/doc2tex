@@ -1,0 +1,20 @@
+{
+  "system_sha256": "ab89bc0171c85fac2e7cef977d556fbcb1b2bc9c367f531c41447b851b6a82b5",
+  "splits": {
+    "train": {
+      "count": 30000,
+      "questions": 29064,
+      "sha256": "55f2b6d4b7a753155ef163d3288eb5452f85d89189a71b455199c75f1c25f8b4"
+    },
+    "validation": {
+      "count": 1000,
+      "questions": 949,
+      "sha256": "1a3ef4803e519963613f470f506de72366a3ab88bfebb6794d7668462bfd3dd0"
+    },
+    "test": {
+      "count": 2000,
+      "questions": 1845,
+      "sha256": "cfe3fee4fe2701fb9b3bbe127114785ecc54aa7c383e4978407725afce549e0c"
+    }
+  }
+}

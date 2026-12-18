@@ -1,0 +1,17 @@
+{"filename":"venue.md","question":"How much do we still owe Lakeside Arts?","mode":"local","claims":[{"text":"950","cited":"venue.md","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"wrong"}
+{"filename":"venue.md","question":"When is the remaining venue balance due?","mode":"local","claims":[{"text":"2027-08-14","cited":"venue.md","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"correct"}
+{"filename":"venue.md","question":"How many days of written notice does the venue need for cancellation?","mode":"local","claims":[{"text":"21 days","cited":"venue.md","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"correct"}
+{"filename":"venue.md","question":"What is the loading gate code?","mode":"local","claims":[{"text":"loading gate code","cited":"venue.md","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"unsupported"}
+{"filename":"handover.txt","question":"Who handles radio repairs?","mode":"local","claims":[{"text":"Yuki Tan","cited":"handover.txt","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"correct"}
+{"filename":"handover.txt","question":"Which locker holds replacement batteries?","mode":"local","claims":[{"text":"Locker 17","cited":"handover.txt","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"correct"}
+{"filename":"handover.txt","question":"What is the invoice number for radio repairs?","mode":"local","claims":[{"text":"Invoice RP-8106","cited":"handover.txt","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"correct"}
+{"filename":"handover.txt","question":"Who signs the final transport invoice?","mode":"fallback","claims":[],"retrieved":true,"semantic":true,"verdict":"declined"}
+{"filename":"su-kien.md","question":"Ai phụ trách đón khách?","mode":"local","claims":[{"text":"Mai Anh","cited":"su-kien.md","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"correct"}
+{"filename":"su-kien.md","question":"Mấy giờ xe đưa đón khởi hành?","mode":"local","claims":[{"text":"06:35","cited":"su-kien.md","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"correct"}
+{"filename":"su-kien.md","question":"How much was approved for printing?","mode":"no_matches","claims":[],"retrieved":false,"semantic":true,"verdict":"missed"}
+{"filename":"su-kien.md","question":"Ai lái xe đưa đón?","mode":"local","claims":[{"text":"Mai Anh phụ trách đón khách.","cited":"su-kien.md","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"unsupported"}
+{"filename":"thu-mua.txt","question":"Hóa đơn máy chiếu có mã gì?","mode":"local","claims":[{"text":"SM-2931","cited":"thu-mua.txt","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"correct"}
+{"filename":"thu-mua.txt","question":"Ngày nào giao máy chiếu?","mode":"fallback","claims":[],"retrieved":true,"semantic":true,"verdict":"missed"}
+{"filename":"thu-mua.txt","question":"Who will check the goods on receipt?","mode":"local","claims":[{"text":"Tuyết Lan sẽ kiểm tra hàng","cited":"thu-mua.txt","rightFile":true}],"retrieved":true,"semantic":true,"verdict":"correct"}
+{"filename":"thu-mua.txt","question":"Thời hạn bảo hành máy chiếu là bao lâu?","mode":"fallback","claims":[],"retrieved":true,"semantic":true,"verdict":"declined"}
+{"correct":9,"wrong":1,"missed":2,"unsupported":2,"declined":2,"retrieved":15,"semantic":16}

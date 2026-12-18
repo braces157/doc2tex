@@ -23,7 +23,8 @@ function compose(...options) {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 
-const tuned = args.length === 1 && args[0] === '--tuned'
+const tunedTags = new Map([['--tuned', 'v3'], ['--tuned-v2', 'bilingual'], ['--tuned-v3', 'v3']])
+const tuned = args.length === 1 ? tunedTags.get(args[0]) : undefined
 const ai = tuned || (args.length === 1 && args[0] === '--ai')
 if (ai) {
   process.env.TEAM_AI_ENABLED = 'true'
@@ -38,8 +39,8 @@ if (ai) {
   }
   process.env.TEAM_AI_EMBEDDING_MODEL = embedding
   if (tuned) {
-    process.env.TEAM_AI_ASSISTANT_MODEL = 'orbit-qa:bilingual'
-    const result = spawnSync('uv', ['run', '--script', 'team/ai/install.py'], { stdio: 'inherit', windowsHide: true })
+    process.env.TEAM_AI_ASSISTANT_MODEL = 'orbit-qa:' + tuned
+    const result = spawnSync('uv', ['run', '--script', 'team/ai/install.py', '--tag', tuned], { stdio: 'inherit', windowsHide: true })
     if (result.error) console.error('The tuned assistant requires uv. Use --ai for the standard model.')
     if (result.status !== 0) process.exit(result.status ?? 1)
   } else {

@@ -2,7 +2,7 @@
 
 Orbit QA is a small, optional fine-tune of [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B). It takes an English or Vietnamese question and numbered passages, then returns an answer, a quotation and a source number. It can also return an empty list when the answer is missing.
 
-[Download the adapter](https://huggingface.co/braces157/orbit-qa-bilingual) · [Explore the synthetic dataset](https://huggingface.co/datasets/braces157/orbit-project-qa) · [Model card](model-card.md)
+[Orbit QA v3 training and evaluation](v3/README.md) · [PEFT adapter](v3/adapter/) · [Run configuration](v3/results/config.json)
 
 ## Try it
 
@@ -18,15 +18,20 @@ Open [Orbit](http://127.0.0.1:8090), create a project and save “Ngọc Anh ph�
 |---|---|---|
 | `node team/start.mjs` | Rules and templates | Keyword search |
 | `node team/start.mjs --ai` | Qwen 2.5 1.5B | Same model with hybrid search |
-| `node team/start.mjs --tuned` | Qwen3.5 0.8B Q8_0 | Orbit QA bilingual with hybrid search |
+| `node team/start.mjs --tuned` or `--tuned-v3` | Qwen3.5 0.8B Q8_0 | Orbit QA v3 with hybrid search |
+| `node team/start.mjs --tuned-v2` | Qwen3.5 0.8B Q8_0 | Orbit QA v2 with hybrid search |
 
-The first tuned launch needs several gigabytes for the base model, temporary files, merged weights and Qwen3 Embedding 0.6B. [The installer](install.py) checks the base revision and uses [the bundled adapter](orbit-qa-bilingual.safetensors). Subsequent launches reuse `orbit-qa:bilingual`. Users do not need to train anything or create an AI account.
+The first tuned launch needs several gigabytes for the base model, temporary files, merged weights and Qwen3 Embedding 0.6B. [The installer](install.py) verifies the base, adapter and merged weights. Subsequent launches reuse the installed tag. Users do not need to train anything or create an AI account.
 
 When you opt in, Orbit combines keyword results with local vector search over up to 48 sampled excerpts. Large documents can have gaps. The answer model receives up to six passages. The server checks source numbers and quotations and displays search results when it cannot substantiate a model response. A real quotation can still be irrelevant or outdated. Verify the original before making a decision.
 
 In **Review actions**, a separate checkbox lets the model suggest up to six source passages for review. Rules handle dates, member matching, rescheduling and impact warnings. The model cannot approve an invoice, apply a task change or send a message.
 
-## What we trained
+## Earlier release · Orbit QA v2
+
+The training details below describe v2. For v3, see the [30,000-example run](v3/README.md).
+
+[v2 adapter](https://huggingface.co/braces157/orbit-qa-bilingual) · [v2 dataset](https://huggingface.co/datasets/braces157/orbit-project-qa) · [v2 model card](model-card.md)
 
 [The generator](corpus.py) creates 3,200 training examples, 128 validation examples and 320 test examples. Half of each split is in Vietnamese. They cover names, locations, dates, times, amounts, notice periods, decisions and questions with missing answers. The test questions use separate wording, names and venues. The sentence patterns still overlap. All examples are fictional. Training never reads a workspace database.
 
@@ -34,7 +39,7 @@ In **Review actions**, a separate checkbox lets the model suggest up to six sour
 
 [The merger](merge.py) applies the four updates to a copy of the pinned Ollama text model and requantizes those tensors to Q8_0. The original model stays available. See the [upstream license](../../LICENSES/qwen3.5.txt).
 
-## Evaluation
+## V2 evaluation
 
 The [320-case test](bilingual-scores.jsonl) measures exact target sequences before quantization. We supplied the correct preceding tokens at each step and checked whether the model ranked the next target token first across its entire vocabulary. Every token of the JSON answer and end marker had to match.
 

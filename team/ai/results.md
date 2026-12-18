@@ -31,7 +31,7 @@ For example, the volunteer note listed 07:15 for volunteers and 09:30 for guests
 
 ## Evidence and limits
 
-- [105 individual responses](runs.jsonl) include the synthetic output, stage, scenario index, response mode and verdict. All calls completed without HTTP or runner errors. A fallback is recorded as a failed check. See [scoring rules](README.md#evaluation).
+- [105 individual responses](runs.jsonl) include the synthetic output, stage, scenario index, response mode and verdict. All calls completed without HTTP or runner errors. A fallback is recorded as a failed check. See [scoring rules](README.md#run-the-app-checks).
 - Each configuration ran once per stage. We alternated server order by scenario for paired runs. The difference between the two stock models was small and varied by input. We did not benchmark throughput or latency.
 - The tests used Ollama 0.40.23 on CPU with the Compose limits of three CPUs and 4 GiB of memory, a 4,096-token context and one generation at a time. The stock model IDs were `65ec06548149` and `7c00f78aed0f`.
 - The merged text weights have SHA-256 `740228d190a5a00557bea67f6522f806fa83eb9e81ae2f57f9286279182339fc`. Reinstalling from the saved adapter in a fresh model volume produced the same digest.

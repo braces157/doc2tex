@@ -60,6 +60,32 @@ class OrbitAssistantTest {
     }
 
     @Test
+    void fallsBackForAnIdentifierInsteadOfAPerson() {
+        var assistant = local("""
+                {"claims":[{"text":"PO-872","source":1,"quote":"Refer to PO-872."}]}
+                """);
+        var receipt = new OrbitSearch.Source("file", source.id(), "Freight", "Refer to PO-872.");
+        when(search.search(eq(workspace), eq(project), anyList(), anyList())).thenReturn(List.of(receipt));
+        var result = assistant.ask(workspace, project, new OrbitAssistant.Question("Who approved this order?", true));
+        assertThat(result.mode()).isEqualTo("fallback");
+        assertThat(result.sources()).containsExactly(receipt);
+    }
+
+    @Test
+    void checksExpectedTypesInBothLanguagesWithoutBlockingNormalValues() {
+        assertThat(OrbitAssistantModel.mismatchedAnswer("Ai quản lý phòng họp?", "R-91")).isTrue();
+        assertThat(OrbitAssistantModel.mismatchedAnswer("Who runs the event?", "Mai Phan")).isFalse();
+        assertThat(OrbitAssistantModel.mismatchedAnswer("How long is the lease?", "12/04/2027")).isTrue();
+        assertThat(OrbitAssistantModel.mismatchedAnswer("Bảo hành bao lâu?", "2028-04-01")).isTrue();
+        assertThat(OrbitAssistantModel.mismatchedAnswer("Bảo hành bao lâu?", "12 tháng")).isFalse();
+        assertThat(OrbitAssistantModel.mismatchedAnswer("When is the payment due?", "2028-04-01")).isFalse();
+        assertThat(OrbitAssistantModel.mismatchedAnswer("What is the door code?", "door code")).isTrue();
+        assertThat(OrbitAssistantModel.mismatchedAnswer("What is the door code?", "provided at reception")).isTrue();
+        assertThat(OrbitAssistantModel.mismatchedAnswer("What is the door code?", "3542")).isFalse();
+        assertThat(OrbitAssistantModel.mismatchedAnswer("Mã nhận đồ là gì?", "XQ-71")).isFalse();
+    }
+
+    @Test
     void expandsQueriesAndCitesOnlyRealPassages() {
         var result = ask(local("""
                 {"claims":[{"text":"Friday.","source":1,"quote":"on Friday"}]}
